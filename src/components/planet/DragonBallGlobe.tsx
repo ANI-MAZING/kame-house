@@ -7,6 +7,8 @@
 import { useEffect, useRef, useState } from "react"
 import { KIT } from "./PlanetKit.tsx"
 import { createNimbusCloud } from "./NimbusCloud"
+import { landmarks, landmarkSource, nominalLandmarkHeight } from "@/lib/landmarks"
+import { loadLandmarkModel } from "./LandmarkModels"
 
 const ADDONS = [
     "postprocessing/EffectComposer",
@@ -17,6 +19,7 @@ const ADDONS = [
     "geometries/RoundedBoxGeometry",
     "utils/BufferGeometryUtils",
     "loaders/GLTFLoader",
+    "MeshoptDecoder",
 ]
 let THREE = null
 let DEPS = null
@@ -66,7 +69,8 @@ const loadThree = () =>
             import("three/examples/jsm/geometries/RoundedBoxGeometry.js").then(tick).catch(() => ({})),
             import("three/examples/jsm/utils/BufferGeometryUtils.js").then(tick).catch(() => ({})),
             import("three/examples/jsm/loaders/GLTFLoader.js").then(tick),
-        ]).then(([t, ec, rp, ub, sh, op, rb, bu, gltf]) => {
+            import("meshoptimizer/decoder").then(tick),
+        ]).then(([t, ec, rp, ub, sh, op, rb, bu, gltf, meshopt]) => {
             THREE = t
             DEPS = {
                 EffectComposer: ec.EffectComposer,
@@ -77,6 +81,7 @@ const loadThree = () =>
                 RoundedBoxGeometry: rb.RoundedBoxGeometry,
                 mergeGeometries: bu.mergeGeometries,
                 GLTFLoader: gltf.GLTFLoader,
+                MeshoptDecoder: meshopt.MeshoptDecoder,
             }
         }))
 // start fetching three.js as soon as this module is evaluated (during hydration), not after mount
@@ -99,13 +104,13 @@ function boot() {
     const EVT = "planet"
     const DEFAULTS = {
         places: [
-            { key: "home", title: "Kami's Lookout", label: "Home", kind: "lookout", lat: 0.62, lon: -0.45 },
-            { key: "about", title: "Kame House", label: "About", kind: "kame", lat: 0.18, lon: 0.45 },
-            { key: "projects", title: "Capsule Corp", label: "Projects", kind: "capsule", lat: -0.12, lon: 1.25 },
-            { key: "experience", title: "Red Ribbon Lab", label: "Experience", kind: "lab", lat: 0.38, lon: 2.05 },
-            { key: "skills", title: "Korin Tower", label: "Skills", kind: "korin", lat: -0.42, lon: 2.75 },
-            { key: "journal", title: "Mountain Village", label: "Journal", kind: "village", lat: -0.62, lon: -1.7 },
-            { key: "contact", title: "World Tournament", label: "Contact", kind: "tournament", lat: 0.02, lon: -2.65 },
+            { key: "home", title: "Kame House", label: "Home", kind: "kame", lat: .18, lon: -.45 },
+            { key: "about", title: "Goku’s Childhood Home", label: "About", kind: "village", lat: .55, lon: .45 },
+            { key: "projects", title: "Capsule Corp", label: "Projects", kind: "capsule", lat: -.12, lon: 1.25 },
+            { key: "experience", title: "World Martial Arts Tournament", label: "Experience", kind: "tournament", lat: .38, lon: 2.05 },
+            { key: "skills", title: "Dende’s Lookout", label: "Skills", kind: "lookout", lat: -.30, lon: 2.95 },
+            { key: "journal", title: "Hyperbolic Time Chamber", label: "Journal", kind: "chamber", lat: -.62, lon: -1.7 },
+            { key: "contact", title: "Capsule Corp Spaceship", label: "Contact", kind: "spaceship", lat: .02, lon: -2.65 },
         ],
         images: [],
         accent: "#1976D2",
@@ -533,10 +538,10 @@ function boot() {
                 }
             }
             // Kame House sits on its own beach island, surrounded by a shallow lagoon.
-            const kame = places.find((p) => p.key === "about")
+            const kame = places.find((p) => p.key === "home")
             const coast = kame ? v.angleTo(kame.dir) : 10
             if (coast < .38) {
-                const island = lerp(PLATEAU, -.18, smooth(.17, .23, coast))
+                const island = -.20
                 e = lerp(island, e, smooth(.28, .38, coast))
             }
             return e
@@ -844,180 +849,60 @@ function boot() {
             ]),
         ]
 
-        // ---------- Dragon Ball landmarks, built locally from procedural geometry
-        const theme = {
-            pink: M("#f4a6ae"), red: M("#c84338"), blue: M("#2879ba"),
-            navy: M("#1c354f"), gold: M("#f4b742"), cream: M("#fff2cb"),
-            sand: M("#f3dfa8"), leaf: M("#438e5c"), lab: M("#627886"),
+        // ---------- imported landmarks, with fitted foundations and landing pads
+        let landmarksSettled = 0, landmarkFrames = 0
+        const landmarkHandles = []
+        root.dataset.landmarks = "loading"
+        root.dataset.landmarksLoaded = "0"
+        function markLandmark(p, success) {
+            if (state.destroyed || p.assetState !== "loading") return
+            p.assetState = success ? "ready" : "error"
+            landmarksSettled++
+            root.dataset.landmarksLoaded = String(places.filter((place) => place.assetState === "ready").length)
+            root.dataset.landmarkStates = JSON.stringify(Object.fromEntries(places.map((place) => [place.key, place.assetState || "loading"])))
+            if (landmarksSettled === places.length) root.dataset.landmarks = places.every((place) => place.assetState === "ready") ? "ready" : "partial"
+            emit("progress", null, { p: .8 + landmarksSettled / places.length * .16 })
         }
-        function sign(g, label, w, h, x, y, z, fg = "#233248", bg = "#fff2cb") {
-            const cv = doc.createElement("canvas")
-            cv.width = 1024; cv.height = 256
-            const cx = cv.getContext("2d")
-            cx.fillStyle = bg; cx.fillRect(0, 0, 1024, 256)
-            cx.fillStyle = fg; cx.font = "900 100px Arial, sans-serif"
-            cx.textAlign = "center"; cx.textBaseline = "middle"
-            cx.fillText(label, 512, 137, 960)
-            const tex = new THREE.CanvasTexture(cv)
-            tex.colorSpace = THREE.SRGBColorSpace
-            const plate = mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({
-                map: tex, transparent: true, side: THREE.DoubleSide, toneMapped: false,
-            }), x, y, z, false)
-            g.add(plate)
-            return plate
+        function updatePad(p) {
+            p.group.updateMatrixWorld(true)
+            p.padWorld = p.pad.getWorldPosition(new THREE.Vector3())
+            p.padDir = p.padWorld.clone().normalize()
+            p.padFwd = new THREE.Vector3(1, 0, 0).applyQuaternion(p.group.quaternion).normalize()
+            p.top = p.dir.clone().multiplyScalar(groundAt(p.dir) + p.height + 1.2)
         }
-        function roof(g, w, h, d, x, y, z, mat = theme.red) {
-            const shape = new THREE.Shape()
-            shape.moveTo(-w / 2, 0); shape.lineTo(0, h); shape.lineTo(w / 2, 0); shape.closePath()
-            const geo = new THREE.ExtrudeGeometry(shape, { depth: d, bevelEnabled: false })
-            geo.translate(0, 0, -d / 2)
-            g.add(mesh(geo, mat, x, y, z))
-        }
-        function palm(g, x, z, h = 4.5, base = 0.4) {
-            const trunk = cyl(0.13, 0.24, h, mats.timber, x, base + h / 2, z, 7)
-            trunk.rotation.z = 0.11; g.add(trunk)
-            for (let k = 0; k < 7; k++) {
-                const a = k / 7 * Math.PI * 2
-                const leaf = mesh(new THREE.SphereGeometry(1, 8, 4), theme.leaf,
-                    x + Math.sin(a) * 1.1 - h * .1, base + h, z + Math.cos(a) * 1.1)
-                leaf.scale.set(.45, .12, 1.9); leaf.rotation.set(.15, a, .1)
-                g.add(leaf)
-            }
-        }
-        const kits = {
-            kame(g) {
-                g.add(cyl(5.8, 6.1, .5, theme.sand, 0, .2, 0, 40))
-                g.add(box(4.6, 2.9, 3.8, theme.pink, 0, 1.9, -.5))
-                g.add(box(5, .22, 4.3, mats.white, 0, .55, -.5))
-                roof(g, 5.5, 1.65, 4.7, 0, 3.4, -.5)
-                g.add(box(1.05, 1.9, .12, theme.cream, 0, 1.55, 1.46))
-                g.add(box(.74, 1.48, .15, theme.navy, 0, 1.5, 1.55))
-                for (const x of [-1.55, 1.55]) {
-                    g.add(box(1.1, 1.25, .16, mats.white, x, 2.05, 1.48))
-                    g.add(box(.86, 1.01, .18, theme.blue, x, 2.05, 1.57))
-                    g.add(box(.07, 1.01, .2, mats.white, x, 2.05, 1.66))
-                    g.add(box(.86, .07, .2, mats.white, x, 2.05, 1.66))
-                }
-                sign(g, "KAME HOUSE", 3.3, .57, 0, 3.78, 1.87, "#bc3d3c", "#f6b1b7")
-                for (let k = 0; k < 3; k++) g.add(box(1.8, .15, .5, mats.white, 0, .15 + k * .14, 2.8 - k * .43))
-                palm(g, -4.3, -1.8, 5); palm(g, 4.4, -.9, 4.7); palm(g, -4, 3, 3.9)
-                glow(g, 0, 2, 1.7, 3, "#ffd58d")
-                return { h: 5.8, pad: [3.3, 4.1] }
-            },
-            capsule(g) {
-                g.add(cyl(5.3, 5.5, .45, mats.white, 0, .22, 0, 40))
-                g.add(cyl(4.2, 4.2, 1.25, theme.cream, 0, 1.05, 0, 40))
-                g.add(mesh(new THREE.SphereGeometry(4.2, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2), mats.white, 0, 1.6, 0))
-                const band = mesh(new THREE.TorusGeometry(4.22, .2, 8, 48), theme.gold, 0, 1.63, 0)
-                band.rotation.x = Math.PI / 2; g.add(band)
-                g.add(box(1.6, 2.6, .25, theme.navy, 0, 1.55, 4.07))
-                sign(g, "CAPSULE CORP.", 5.0, .8, 0, 3.2, 3.98, "#152c45", "#f7f6ed")
-                for (const x of [-2.4, 2.4]) {
-                    g.add(mesh(new THREE.CircleGeometry(.63, 24), theme.blue, x, 2.05, 3.57))
-                    const rim = mesh(new THREE.TorusGeometry(.65, .08, 8, 24), theme.gold, x, 2.05, 3.6)
-                    g.add(rim)
-                }
-                g.add(cyl(.85, .85, 5.8, theme.gold, -5, 3.05, -.9, 24))
-                g.add(cyl(1, 1, .4, theme.navy, -5, 4.2, -.9, 24))
-                g.add(mesh(new THREE.SphereGeometry(.86, 20, 12), mats.white, -5, 5.95, -.9))
-                sign(g, "C", 1, .8, -5, 4.95, -.01, "#142f48", "#ffd164")
-                g.userData.frames = []
-                return { h: 6.7, pad: [4.6, 5.6] }
-            },
-            lookout(g) {
-                g.add(cyl(5.8, .9, 2.4, theme.cream, 0, 2.35, 0, 48))
-                g.add(cyl(5.9, 5.9, .25, theme.gold, 0, 3.6, 0, 48))
-                g.add(cyl(5.65, 5.65, .2, mats.white, 0, 3.83, 0, 48))
-                g.add(box(2.9, 2.1, 2.6, theme.cream, 0, 5, -1.6))
-                roof(g, 3.7, 1.2, 3.3, 0, 6.1, -1.6, theme.blue)
-                g.add(box(.8, 1.5, .14, theme.navy, 0, 4.75, -.23))
-                sign(g, "KAMI", 1.7, .5, 0, 5.8, -.23, "#806132", "#fff2cb")
-                for (const x of [-3.7, 3.7]) palm(g, x, -1.9, 3.3, 3.96)
-                for (let k = 0; k < 16; k++) {
-                    const a = k / 16 * Math.PI * 2
-                    g.add(cyl(.08, .08, .6, theme.gold, Math.sin(a) * 5.5, 4.23, Math.cos(a) * 5.5, 8))
-                }
-                return { h: 8, pad: [2.8, 2.2, 3.95] }
-            },
-            lab(g) {
-                g.add(box(9, .4, 7, mats.concrete, 0, .2, 0))
-                g.add(box(6.1, 3.6, 4.5, theme.lab, 0, 2.2, -.5))
-                g.add(box(6.5, .4, 4.9, theme.red, 0, 4.15, -.5))
-                for (let k = 0; k < 5; k++) g.add(box(.7, 1, .1, theme.blue, -2.3 + k * 1.15, 2.65, 1.78))
-                g.add(box(1.6, 1.8, .2, theme.navy, 0, 1.4, 1.85))
-                sign(g, "RR", 1.7, .9, 0, 4.2, 2.02, "#ffffff", "#c83f35")
-                for (const x of [-3.8, 3.8]) {
-                    g.add(cyl(.46, .6, 5.6, theme.navy, x, 3, -1.5, 12))
-                    g.add(cyl(.65, .65, .35, theme.red, x, 5.4, -1.5, 12))
-                }
-                g.add(cyl(.08, .08, 1.5, theme.navy, 1.8, 5.1, -.5, 8))
-                const dish = mesh(new THREE.SphereGeometry(.9, 16, 8, 0, Math.PI * 2, 0, .9), mats.white, 1.8, 5.9, -.5)
-                dish.rotation.x = -.65; g.add(dish)
-                return { h: 6.8, pad: [-4, 5.9] }
-            },
-            korin(g) {
-                g.add(cyl(1.2, 1.6, .5, theme.cream, 0, .25, 0, 24))
-                g.add(cyl(.42, .7, 8, theme.cream, 0, 4.3, 0, 24))
-                for (let k = 1; k < 8; k++) g.add(cyl(.53, .53, .13, theme.gold, 0, k + .4, 0, 24))
-                const bulb = mesh(new THREE.SphereGeometry(2.2, 24, 12), theme.cream, 0, 8.35, 0)
-                bulb.scale.y = .48; g.add(bulb)
-                g.add(cyl(2.4, 2.4, .18, theme.gold, 0, 8.9, 0, 32))
-                for (let k = 0; k < 8; k++) {
-                    const a = k / 8 * Math.PI * 2
-                    g.add(cyl(.12, .12, 1.4, mats.white, Math.sin(a) * 1.65, 9.6, Math.cos(a) * 1.65, 8))
-                }
-                g.add(cyl(0, 2.8, 1.3, theme.blue, 0, 10.9, 0, 32))
-                g.add(mesh(new THREE.SphereGeometry(.23, 12, 8), theme.gold, 0, 11.7, 0))
-                g.add(box(2, .2, 3.3, theme.cream, 0, 8.78, 2.5))
-                g.add(cyl(2.05, 2.05, .18, theme.cream, 0, 8.78, 3.6, 32))
-                return { h: 12, pad: [0, 3.6, 8.9] }
-            },
-            village(g) {
-                g.add(cyl(5.4, 5.7, .4, theme.sand, 0, .2, 0, 32))
-                for (const [x, z, h] of [[-3, -2, 4.3], [2.7, -3.4, 5.5]]) {
-                    const rock = mesh(new THREE.IcosahedronGeometry(1, 1), mats.stone, x, h / 2, z)
-                    rock.scale.set(2, h, 2); g.add(rock)
-                }
-                for (const [x, z, h] of [[-2.7, .9, 1.8], [.5, -.7, 2.7], [3, 1.4, 1.6]]) {
-                    g.add(box(2.2, h, 2.1, theme.cream, x, h / 2 + .4, z))
-                    roof(g, 2.8, .9, 2.6, x, h + .4, z, theme.blue)
-                    g.add(box(.6, 1.1, .15, mats.timberDark, x, 1, z + 1.1))
-                }
-                sign(g, "MOUNTAIN VILLAGE", 3.3, .6, .3, 2.3, 2.01)
-                return { h: 7, pad: [-3.1, 5.5] }
-            },
-            tournament(g) {
-                g.add(box(8.5, .6, 8.5, mats.stone, 0, .3, -.5))
-                g.add(box(7.3, .12, 7.3, theme.cream, 0, .67, -.5))
-                for (let k = -3; k <= 3; k++) {
-                    g.add(box(.025, .02, 7.2, mats.concrete, k, .74, -.5, .001))
-                    g.add(box(7.2, .02, .025, mats.concrete, 0, .74, k - .5, .001))
-                }
-                for (const x of [-2.55, 2.55]) {
-                    g.add(cyl(.26, .36, 3.7, theme.red, x, 1.95, 4, 12))
-                    g.add(box(1, .3, 1.2, theme.gold, x, 3.7, 4))
-                }
-                roof(g, 7.2, 1.1, 2, 0, 3.85, 4, theme.blue)
-                roof(g, 5.2, .75, 1.4, 0, 4.87, 4, theme.blue)
-                sign(g, "WORLD TOURNAMENT", 4.45, .72, 0, 3.8, 5.02, "#182d47", "#ffe6aa")
-                for (const x of [-4.3, 4.3]) for (const z of [-4.8, 3.8]) {
-                    g.add(cyl(.06, .06, 3.6, theme.navy, x, 1.8, z, 8))
-                    g.add(box(.95, 1.3, .05, theme.red, x + .43, 2.8, z))
-                }
-                return { h: 6.1, pad: [-5.4, 5.9] }
-            },
-        }
-
         const placeGroups = []
         places.forEach((p, i) => {
             const g = anchor(p.dir, 0, i * 1.1 + 0.35)
-            const k = kits[p.kind](g)
-            p.height = k.h
+            const spec = landmarks[p.key]
+            p.spec = spec
+            p.assetState = "loading"
+            p.height = nominalLandmarkHeight(spec)
+            p.width = spec.footprint
+            p.focus = spec.focus
+            const source = landmarkSource(spec.id)
+            if (spec.foundation !== "island" && spec.foundation !== "floating") {
+                const maxSpan = Math.max(source.width, source.depth)
+                const w = spec.footprint * source.width / maxSpan + .35
+                const d = spec.footprint * source.depth / maxSpan + .35
+                const mat = spec.foundation === "grass" ? M("#91b96e", 1) : spec.foundation === "launchpad" ? mats.concrete : mats.stone
+                const thickness = Math.max(1.1, Math.hypot(w, d) ** 2 / (8 * R) + .35)
+                p.foundation = box(w, thickness, d, mat, 0, -.02 - thickness / 2, 0, .45)
+                g.add(p.foundation)
+            }
             g.userData.place = p
             p.group = g
             placeGroups.push(g)
             const pad = new THREE.Group()
-            pad.position.set(k.pad[0], k.pad[2] || 0, k.pad[1])
+            pad.scale.setScalar(.7)
+            p.pad = pad
+            pad.position.set(spec.pad[0], spec.pad[2], spec.pad[1])
+            if (spec.foundation !== "floating") {
+                const proposed = g.localToWorld(pad.position.clone())
+                const dir = proposed.normalize()
+                const r = groundAt(dir)
+                const tangential = spec.pad[0] ** 2 + spec.pad[1] ** 2
+                pad.position.y = Math.sqrt(Math.max(0, r * r - tangential)) - g.position.length() + .03
+            }
             g.add(pad)
             pad.add(cyl(1.9, 2.0, 0.22, mats.concrete, 0, 0.11, 0, 32))
             const ring = mesh(
@@ -1044,15 +929,41 @@ function boot() {
                 )
             }
             glow(pad, 0, 0.4, 0, 3.4, o.accent)
-            g.updateMatrixWorld(true)
-            p.padWorld = pad.getWorldPosition(new THREE.Vector3())
-            p.padDir = p.padWorld.clone().normalize()
-            p.padFwd = new THREE.Vector3(1, 0, 0)
-                .applyQuaternion(g.quaternion)
-                .normalize() // land parallel to the facade, nose to the building's side
-            p.top = p.dir
-                .clone()
-                .multiplyScalar(groundAt(p.dir) + p.height + 1.8)
+            updatePad(p)
+            const loader = new D.GLTFLoader().setMeshoptDecoder(D.MeshoptDecoder)
+            landmarkHandles.push(loadLandmarkModel({
+                THREE, loader, spec, parent: g,
+                anisotropy: Math.min(4, renderer.capabilities.getMaxAnisotropy()),
+                onReady(model, height) {
+                    if (state.destroyed) return
+                    p.height = height
+                    const origin = g.localToWorld(new THREE.Vector3(spec.pad[0], height + 20, spec.pad[1]))
+                    const down = p.dir.clone().negate()
+                    const surfaces = p.foundation ? [model, p.foundation] : [model]
+                    const hit = new THREE.Raycaster(origin, down).intersectObjects(surfaces, true)[0]
+                    if (hit) pad.position.y = g.worldToLocal(hit.point.clone()).y + .025
+                    updatePad(p)
+                    if (state.docked === p.key) {
+                        sp.u.copy(p.padDir)
+                        sp.alt = p.padWorld.length() + .95
+                    }
+                    markLandmark(p, true)
+                },
+                onError() {
+                    markLandmark(p, false)
+                    if (!root.querySelector(".landmark-retry")) {
+                        const notice = doc.createElement("div")
+                        notice.className = "rider-retry landmark-retry"
+                        notice.setAttribute("role", "alert")
+                        notice.appendChild(doc.createTextNode("A landmark couldn’t load."))
+                        const retry = doc.createElement("button")
+                        retry.textContent = "Reload world"
+                        retry.onclick = () => win.location.reload()
+                        notice.appendChild(retry)
+                        root.appendChild(notice)
+                    }
+                },
+            }))
         })
 
         // ---------- roads between the buildings (ribbons that follow the ground; over water they become causeways)
@@ -1551,11 +1462,8 @@ function boot() {
             })
         }
         places.forEach((p) => {
-            const u = p.group.userData
-            mergeGroup(
-                p.group,
-                new Set([...(u.frames || []), u.lamp, u.dome].filter(Boolean))
-            )
+            // Imported GLBs are already optimized and retain their UVs and materials.
+            mergeGroup(p.pad, new Set())
         })
 
         // gallery artwork
@@ -1702,6 +1610,7 @@ function boot() {
         const ship = new THREE.Group()
         scene.add(ship)
         const shipBody = new THREE.Group()
+        shipBody.scale.setScalar(.72)
         ship.add(shipBody)
         let riderReady = false, riderFrames = 0, riderModel = null, riderError = null
         root.dataset.rider = "loading"
@@ -1778,7 +1687,7 @@ function boot() {
                 shipBody.add(model)
                 riderReady = true
                 root.dataset.rider = "goku-nimbus"
-                emit("progress", null, { p: .92 })
+                emit("progress", null, { p: .78 })
             }, undefined, riderFailed)
         }
         loadRider()
@@ -2687,9 +2596,9 @@ function boot() {
                     .normalize()
             const look = b
                 .clone()
-                .addScaledVector(n, p.height * 0.35)
+                .addScaledVector(n, p.height * (p.focus || .35))
                 .addScaledVector(fwd, 2.4)
-            const dist = (23 + p.height * 1.6) * (W < 810 ? 1.5 : 1)
+            const dist = (p.spec?.cameraDistance || Math.max(23 + p.height * 1.6, (p.width || 10) * 2.4)) * (W < 810 ? 1.35 : 1)
             return {
                 pos: look.clone().addScaledVector(w, dist),
                 look,
@@ -3100,10 +3009,11 @@ function boot() {
             if (composer) composer.render(dt)
             else renderer.render(scene, camera)
             if (riderReady) riderFrames++
+            if (landmarksSettled === places.length) landmarkFrames++
             if (gate && !readySent) {
                 readyFrames++
                 if (readyFrames === 2) emit("progress", null, { p: 0.8 })
-                if (readyFrames >= 8 && riderFrames >= 2 && (kitDone || uTime.value > 4)) {
+                if (readyFrames >= 8 && riderFrames >= 2 && landmarkFrames >= 2 && (kitDone || uTime.value > 4)) {
                     readySent = true
                     win.__planet.ready = true
                     emit("progress", null, { p: 1 })
@@ -3112,7 +3022,7 @@ function boot() {
             }
             if (gate && !entered) {
                 /* waiting behind the loader */
-            } else if (loaded < 1 && riderReady) {
+            } else if (loaded < 1 && riderReady && landmarksSettled === places.length) {
                 loaded = Math.min(1, loaded + dt * (seen ? 4 : 1.1))
                 loadBar.style.width = Math.round(loaded * 100) + "%"
                 loadIn.setAttribute(
@@ -3298,6 +3208,7 @@ function boot() {
                     disposeRider(riderModel)
                     riderModel = null
                 }
+                landmarkHandles.forEach((handle) => handle.dispose())
                 nimbus.group.removeFromParent()
                 disposeRider(nimbus.group)
                 scene.traverse((m) => {

@@ -1,0 +1,232 @@
+[
+  {
+    "id": "capsule-corp",
+    "source": "capsule_corp.glb",
+    "ratio": 0.2,
+    "originalBytes": 18944268,
+    "bytes": 848884,
+    "bounds": {
+      "min": [
+        -4152.06348,
+        -78.1730423,
+        -2727.33984
+      ],
+      "max": [
+        4006.3496753279996,
+        2053.459575991321,
+        2727.5376368639995
+      ]
+    },
+    "height": 2131.632618291321,
+    "width": 8158.413155327999,
+    "depth": 5454.877476864,
+    "triangles": 95938,
+    "meshes": 31,
+    "removed": [],
+    "credit": {
+      "author": "puppet_lee (https://sketchfab.com/puppet_lee)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/capsule-corp-a11ecede00374223b405da016f209c45",
+      "title": "Capsule Corp"
+    }
+  },
+  {
+    "id": "lookout",
+    "source": "dendes_lookout__kamis_temple.glb",
+    "ratio": 0.3,
+    "originalBytes": 74883068,
+    "bytes": 1160372,
+    "bounds": {
+      "min": [
+        -0.116905794,
+        -0.111995861,
+        -0.116905801
+      ],
+      "max": [
+        0.12193935482640002,
+        0.05650638096640001,
+        0.1169096477504
+      ]
+    },
+    "height": 0.1685022419664,
+    "width": 0.2388451488264,
+    "depth": 0.2338154487504,
+    "triangles": 72287,
+    "meshes": 1,
+    "removed": [],
+    "credit": {
+      "author": "DavidVLM (https://sketchfab.com/DavidVLM)",
+      "license": "CC-BY-NC-4.0 (http://creativecommons.org/licenses/by-nc/4.0/)",
+      "source": "https://sketchfab.com/3d-models/dendes-lookout-kamis-temple-1fccfb8c017643618b1a7f142b176276",
+      "title": "Dende's Lookout / Kami's Temple"
+    }
+  },
+  {
+    "id": "childhood-home",
+    "source": "gokus_childhood_home.glb",
+    "ratio": 0.3,
+    "originalBytes": 6592744,
+    "bytes": 307932,
+    "bounds": {
+      "min": [
+        -546.2357861792625,
+        -23.5285473,
+        -493.915527
+      ],
+      "max": [
+        493.9156294046,
+        727.6593301308,
+        493.9140518861999
+      ]
+    },
+    "height": 751.1878774308,
+    "width": 1040.1514155838624,
+    "depth": 987.8295788861999,
+    "triangles": 44068,
+    "meshes": 16,
+    "removed": [],
+    "credit": {
+      "author": "puppet_lee (https://sketchfab.com/puppet_lee)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/gokus-childhood-home-301745d56545492a93d5cddcba2fb3cb",
+      "title": "Goku's Childhood Home"
+    }
+  },
+  {
+    "id": "time-chamber",
+    "source": "hyperbolic_time_chamber_dragon_ball_z.glb",
+    "ratio": 0.08,
+    "originalBytes": 71136776,
+    "bytes": 1813308,
+    "bounds": {
+      "min": [
+        -16.41883838668,
+        0.1909118856799985,
+        -35.1992874
+      ],
+      "max": [
+        43.645386404519996,
+        26.51057022871204,
+        24.9025245156
+      ]
+    },
+    "height": 26.319658343032042,
+    "width": 60.0642247912,
+    "depth": 60.1018119156,
+    "triangles": 227093,
+    "meshes": 16,
+    "removed": [],
+    "credit": {
+      "author": "Daisie (https://sketchfab.com/daisiekbzr)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/hyperbolic-time-chamber-dragon-ball-z-3f75b187ce5f4b8ca4c60155db8a8b8b",
+      "title": "Hyperbolic Time Chamber (Dragon Ball Z)"
+    }
+  },
+  {
+    "id": "kame-house",
+    "source": "kame_house_dragon_ball.glb",
+    "ratio": 0.35,
+    "originalBytes": 30941496,
+    "bytes": 490532,
+    "bounds": {
+      "min": [
+        -1961.625,
+        -397.031708,
+        -1957.80566
+      ],
+      "max": [
+        1956.0413804249997,
+        1106.856704775,
+        1954.599860975
+      ]
+    },
+    "height": 1503.888412775,
+    "width": 3917.6663804249997,
+    "depth": 3912.405520975,
+    "triangles": 104978,
+    "meshes": 19,
+    "removed": [
+      "Plane_1_Mat.9_0",
+      "Plane_1_Mat.9_0",
+      "Plane_1_Mat.9_0",
+      "Plane_1_Mat.9_0",
+      "Plane_1_Mat.9_0",
+      "Plane_1_Mat.9_0"
+    ],
+    "credit": {
+      "author": "floydman (https://sketchfab.com/floydman)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/kame-house-dragon-ball-badd8972bb994c08a278041b55b6f7ef",
+      "title": "Kame House (Dragon Ball)"
+    }
+  },
+  {
+    "id": "tournament",
+    "source": "world_martial_arts_tournament.glb",
+    "ratio": 1,
+    "originalBytes": 3575176,
+    "bytes": 443448,
+    "bounds": {
+      "min": [
+        -85.3269501,
+        -3.05683732,
+        -65.0322113
+      ],
+      "max": [
+        85.97642075460001,
+        33.226059394,
+        100.7921284658
+      ]
+    },
+    "height": 36.282896714,
+    "width": 171.30337085460002,
+    "depth": 165.8243397658,
+    "triangles": 18183,
+    "meshes": 1,
+    "removed": [
+      "Object_3",
+      "Object_8",
+      "Distant background scenery outside the tournament grounds"
+    ],
+    "credit": {
+      "author": "20062020year (https://sketchfab.com/20062020year)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/world-martial-arts-tournament-b8a57baac33043cc8c03d5e8dff4039d",
+      "title": "world_martial_arts_tournament"
+    }
+  },
+  {
+    "id": "spaceship",
+    "source": "capsule_corporation_spaceship_-_low_poly_-_free.glb",
+    "ratio": 1,
+    "originalBytes": 24152160,
+    "bytes": 1192372,
+    "bounds": {
+      "min": [
+        -31.0346966,
+        -32.847393,
+        -31.0654945
+      ],
+      "max": [
+        31.037381874340003,
+        31.063928036640007,
+        46.19684113631
+      ]
+    },
+    "height": 63.911321036640004,
+    "width": 62.07207847434,
+    "depth": 77.26233563631,
+    "triangles": 20758,
+    "meshes": 1,
+    "removed": [
+      "Object_5"
+    ],
+    "credit": {
+      "author": "danyelon (https://sketchfab.com/adelin)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/capsule-corporation-spaceship-low-poly-free-3ca2d8ea5320441b83b25520756a89f6",
+      "title": "Capsule Corporation Spaceship - Low Poly - Free"
+    }
+  }
+]

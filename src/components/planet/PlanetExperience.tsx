@@ -6,6 +6,7 @@ import PlanetLoader from "./PlanetLoader";
 import DragonBall from "./DragonBall";
 import { portfolio, type Destination } from "@/lib/portfolio";
 import { commandPlanet } from "@/lib/planet-events";
+import { landmarkCredits } from "@/lib/landmarks";
 
 const DragonBallGlobe = dynamic(() => import("./DragonBallGlobe"), { ssr: false });
 const destinations = portfolio.destinations.map(({ key, label, building }) => ({ key, label, title: building }));
@@ -69,7 +70,17 @@ export default function PlanetExperience() {
       </aside>
       <footer className="world-footer">
         <span><i /> PLANET EARTH <span className="footer-divider">/</span> NIMBUS FLIGHT SYSTEM</span>
-        <span className="model-credit"><a href="https://sketchfab.com/3d-models/son-goku-and-kintoun-nimbus-0e05229282e644ab978d7d9c09ab4ec2" target="_blank" rel="noreferrer">Goku &amp; Nimbus: Antouss</a><a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a></span>
+        <details className="model-credits">
+          <summary>MODEL CREDITS ↗</summary>
+          <div className="model-credit-panel">
+            <h2>The artists behind this world</h2>
+            <p>Models adapted for this miniature world.</p>
+            <ul>
+              <li><a href="https://sketchfab.com/3d-models/son-goku-and-kintoun-nimbus-0e05229282e644ab978d7d9c09ab4ec2" target="_blank" rel="noreferrer">Kid Goku &amp; Nimbus</a><span>Antouss · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a></span></li>
+              {landmarkCredits.map((credit) => <li key={credit.id}><a href={credit.source} target="_blank" rel="noreferrer">{credit.title}</a><span>{credit.author} · <a href={credit.licenseUrl} target="_blank" rel="noreferrer">{credit.license}</a></span></li>)}
+            </ul>
+          </div>
+        </details>
         <span className="desktop-hint">WASD TO FLY <span className="footer-divider">·</span> DRAG TO ORBIT <span className="footer-divider">·</span> SCROLL TO ZOOM</span>
         <span className="touch-hint">TAP A LANDMARK TO EXPLORE</span>
       </footer>
