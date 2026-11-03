@@ -117,7 +117,7 @@ The supplied Dragon Ball Style Home and Nave de Trunks are optimized into `publi
 
 ## Talk to Nimbus
 
-Open the cloud button or press `/` outside a text field. Type a request, or focus the field and dictate with the installed Wispr Flow app, then submit with Enter or Go. This is a dictation-compatible text interface; it does not record audio or require a Wispr API key.
+Open the cloud button or press `/` outside a text field. Nimbus automatically focuses its text receiver. Activate the installed Wispr Flow app and speak; after the inserted text settles for 1.1 seconds, Nimbus executes it without Enter or a submit button. Typed text works the same way. The receiver shows the captured words and the result, waits through input composition, and cancels pending commands when closed. This is a dictation-compatible text interface; it does not record audio or require a Wispr API key. Installed Flow provides text to the focused receiver; the site does not detect the desktop app or intercept system-wide speech. Embedded microphone transcription would require a separately approved Flow API integration.
 
 - “Give me a summary about Aniruddha” displays a short resume-backed biography with profile and project shortcuts.
 - “Show projects,” “Open skills,” and other destination names open the corresponding section. Landing remains a separate scene action.
