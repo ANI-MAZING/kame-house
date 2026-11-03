@@ -10,6 +10,7 @@ import { createNimbusCloud } from "./NimbusCloud"
 import { landmarks, landmarkSource, nominalLandmarkHeight } from "@/lib/landmarks"
 import { loadLandmarkModel } from "./LandmarkModels"
 import { createCelRamp } from "./AnimeStyle"
+import { landmarkBounds, pickLandmark } from "./LandmarkInteraction"
 
 const ADDONS = [
     "postprocessing/EffectComposer",
@@ -287,6 +288,7 @@ function boot() {
             const g = (win.__planet = win.__planet || {})
             g.active = true
             if (type === "arrive") g.docked = key
+            if (type === "arrive" || type === "leave") root.dataset.section = type === "arrive" ? key : ""
             if (type === "leave") g.docked = null
             if (type === "start") g.started = true
             if (type === "progress")
@@ -326,6 +328,7 @@ function boot() {
         renderer.shadowMap.type = THREE.PCFSoftShadowMap
         renderer.domElement.style.cssText =
             "position:absolute;inset:0;width:100%;height:100%;display:block"
+        renderer.domElement.style.cursor = "grab"
         root.appendChild(renderer.domElement)
         const scene = new THREE.Scene()
         scene.fog = new THREE.FogExp2(C("#8fd8f4"), .0035)
@@ -892,6 +895,19 @@ function boot() {
                 p.foundation = box(w, thickness, d, mat, 0, -.02 - thickness / 2, 0, .45)
                 g.add(p.foundation)
             }
+            if (spec.foundation === "floating") {
+                // A slender ivory stem keeps the raised Lookout connected to Earth.
+                const stemMat = new THREE.MeshToonMaterial({ color: C("#fff2d4"), gradientMap: celRamp })
+                const goldMat = new THREE.MeshToonMaterial({ color: C("#dba141"), gradientMap: celRamp })
+                g.add(cyl(.20, .27, spec.lift + .5, stemMat, 0, spec.lift / 2 - .1, 0, 16))
+                for (const y of [.12, spec.lift * .48, spec.lift - .1])
+                    g.add(cyl(.31, .31, .12, goldMat, 0, y, 0, 16))
+            }
+            const beaconMat = new THREE.MeshBasicMaterial({ color: C("#ffc84a"), transparent: true, opacity: 0, depthWrite: false })
+            p.beacon = mesh(new THREE.TorusGeometry(spec.footprint * .47, .045, 6, 64), beaconMat, 0, spec.foundation === "floating" ? spec.lift + 7 : .15, 0, false)
+            p.beacon.rotation.x = Math.PI / 2
+            p.beacon.visible = false
+            g.add(p.beacon)
             g.userData.place = p
             p.group = g
             placeGroups.push(g)
@@ -940,6 +956,17 @@ function boot() {
                 onReady(model, height) {
                     if (state.destroyed) return
                     p.height = height
+                    p.hitBounds = landmarkBounds(THREE, model, g)
+                    p.hoverMaterials = []
+                    const seenMaterials = new Set()
+                    model.traverse((part) => {
+                        if (!part.isMesh) return
+                        for (const material of (Array.isArray(part.material) ? part.material : [part.material])) {
+                            if (!material.emissive || seenMaterials.has(material)) continue
+                            seenMaterials.add(material)
+                            p.hoverMaterials.push({ material, color: material.emissive.clone(), intensity: material.emissiveIntensity })
+                        }
+                    })
                     const origin = g.localToWorld(new THREE.Vector3(spec.pad[0], height + 20, spec.pad[1]))
                     const down = p.dir.clone().negate()
                     const surfaces = p.foundation ? [model, p.foundation] : [model]
@@ -1119,101 +1146,25 @@ function boot() {
             procVeg.push(rocks)
         }
 
-        // ---------- wind turbines on the hills, sail boats on the sea
-        const turbines = []
+        // ---------- ochre rock spires and green crowns, inspired by Dragon Ball's wilderness
         {
-            const tr = rng(9),
-                v = new THREE.Vector3()
-            let n = 0,
-                tries = 0
-            while (n < 3 && tries < 4000) {
-                tries++
-                const u = tr() * 2 - 1,
-                    a = tr() * Math.PI * 2,
-                    s = Math.sqrt(1 - u * u)
-                v.set(Math.cos(a) * s, u, Math.sin(a) * s)
-                const h = radiusAt(v) - R
-                if (
-                    h < 2.0 ||
-                    h > 3.8 ||
-                    places.some((p) => v.angleTo(p.dir) < 0.5) ||
-                    turbines.some((t) => t.dir.angleTo(v) < 0.4)
-                )
-                    continue
-                const g = anchor(v.clone(), 0, tr() * 6.28)
-                g.add(cyl(0.1, 0.16, 5.2, mats.white, 0, 2.6, 0, 10))
-                const hub = new THREE.Group()
-                hub.position.set(0, 5.2, 0.2)
-                g.add(hub)
-                hub.add(mesh(new THREE.SphereGeometry(0.2, 12, 8), mats.white))
+            const random = rng(931), dir = new THREE.Vector3(), sites = []
+            const rockMat = new THREE.MeshToonMaterial({ vertexColors: true, gradientMap: celRamp })
+            for (let tries = 0; tries < 2200 && sites.length < 5; tries++) {
+                const y = random() * 1.7 - .85, a = random() * Math.PI * 2, r = Math.sqrt(1 - y * y)
+                dir.set(Math.cos(a) * r, y, Math.sin(a) * r)
+                const h = radiusAt(dir) - R
+                if (h < .6 || h > 2.8 || places.some(p => dir.angleTo(p.dir) < .48) || sites.some(p => dir.angleTo(p) < .35)) continue
+                sites.push(dir.clone())
+                const g = anchor(dir.clone(), -.15, random() * Math.PI * 2), pieces = []
                 for (let j = 0; j < 3; j++) {
-                    const piv = new THREE.Group()
-                    piv.rotation.z = (j / 3) * Math.PI * 2
-                    piv.add(
-                        mesh(RB(0.22, 2.4, 0.06, 0.05), mats.white, 0, 1.2, 0)
-                    )
-                    hub.add(piv)
+                    const x = (j - 1) * 1.5, z = random() * 1.4, height = 3 + random() * 4.5, width = .65 + random() * .45
+                    pieces.push(coloured(tg(new THREE.CylinderGeometry(width * .72, width, height, 9, 3), x, height / 2, z), j % 2 ? "#c48a53" : "#e2b36f"))
+                    pieces.push(coloured(tg(new THREE.SphereGeometry(width * .86, 9, 5), x, height, z, 1, .22, 1), "#398850"))
+                    for (let k = 1; k < 4; k++)
+                        pieces.push(coloured(tg(new THREE.CylinderGeometry(width * (.76 + .06 * k), width * (.78 + .06 * k), .09, 9), x, height * k / 4, z), "#b67e4c"))
                 }
-                turbines.push({ dir: v.clone(), hub, sp: 1.2 + tr() * 0.6 })
-                n++
-            }
-        }
-        const boats = []
-        {
-            const br = rng(31),
-                v = new THREE.Vector3()
-            let n = 0,
-                tries = 0
-            const hullGeo = merge([
-                coloured(tg(RB(0.7, 0.3, 2, 0.12), 0, 0.15, 0), "#efe7da"),
-                coloured(
-                    tg(
-                        new THREE.CylinderGeometry(0.03, 0.03, 1.8, 5),
-                        0,
-                        1.1,
-                        0.1
-                    ),
-                    "#6b5a4a"
-                ),
-            ])
-            const hullMat = new THREE.MeshStandardMaterial({
-                vertexColors: true,
-                roughness: 0.7,
-            })
-            const sailGeo = new THREE.BufferGeometry()
-            sailGeo.setAttribute(
-                "position",
-                new THREE.Float32BufferAttribute(
-                    [0, 0.35, 0.15, 0, 1.95, 0.12, 0, 0.35, -0.85],
-                    3
-                )
-            )
-            sailGeo.computeVertexNormals()
-            while (n < 4 && tries < 5000) {
-                tries++
-                const u = (br() * 2 - 1) * 0.8,
-                    a = br() * Math.PI * 2,
-                    s = Math.sqrt(1 - u * u)
-                v.set(Math.cos(a) * s, u, Math.sin(a) * s)
-                if (
-                    radiusAt(v) > R - 0.6 ||
-                    boats.some((b) => b.u.angleTo(v) < 0.4)
-                )
-                    continue
-                const g = new THREE.Group()
-                const m1 = new THREE.Mesh(hullGeo, hullMat)
-                m1.castShadow = true
-                g.add(m1)
-                const sl = new THREE.Mesh(sailGeo, mats.sail)
-                sl.castShadow = true
-                g.add(sl)
-                g.scale.setScalar(0.9)
-                planet.add(g)
-                let h = new THREE.Vector3().crossVectors(v, up)
-                if (h.lengthSq() < 0.01) h.set(1, 0, 0)
-                h.normalize()
-                boats.push({ g, u: v.clone(), h, sp: 0.018 + br() * 0.012 })
-                n++
+                g.add(mesh(merge(pieces), rockMat))
             }
         }
 
@@ -1745,11 +1696,70 @@ function boot() {
 .tp-load-b{position:relative;width:180px;height:2px;margin-top:12px;background:rgba(20,22,25,.1);border-radius:2px;overflow:hidden}
 .tp-load-b i{position:absolute;left:0;top:0;bottom:0;width:0;background:${o.accent};transition:width .35s}`
         ui.appendChild(css)
+        const destinationHint = doc.createElement("div")
+        destinationHint.className = "tp-destination-hint"
+        destinationHint.hidden = true
+        destinationHint.setAttribute("aria-hidden", "true")
+        ui.appendChild(destinationHint)
+        let hovered = null, pointerPosition = null, hoverTick = 0
+        function setHovered(p) {
+            if (hovered === p) {
+                destinationHint.hidden = !p || !pointerPosition
+                return
+            }
+            if (hovered) {
+                for (const item of hovered.hoverMaterials || []) {
+                    item.material.emissive.copy(item.color)
+                    item.material.emissiveIntensity = item.intensity
+                }
+            }
+            hovered = p
+            root.dataset.hovered = p?.key || ""
+            renderer.domElement.style.cursor = p ? "pointer" : pointers?.size ? "grabbing" : "grab"
+            for (let i = 0; i < labelEls.length; i++) labelEls[i].classList.toggle("is-hover", places[i] === p)
+            if (p) {
+                for (const item of p.hoverMaterials || []) {
+                    item.material.emissive.copy(item.color).lerp(C("#ffb82e"), .18)
+                    item.material.emissiveIntensity = Math.max(.22, item.intensity)
+                }
+                destinationHint.replaceChildren()
+                const title = doc.createElement("strong"), action = doc.createElement("span")
+                title.textContent = `${p.label} · ${p.title}`
+                action.textContent = state.docked === p.key ? "You’re here · drag to look around" : "Click to fly & land ↗"
+                destinationHint.append(title, action)
+            }
+            destinationHint.hidden = !p || !pointerPosition
+        }
+        function updateHover(dt) {
+            hoverTick += dt
+            if (pointerPosition && !pointers.size && entered && hoverTick >= .06) {
+                hoverTick = 0
+                const rect = renderer.domElement.getBoundingClientRect()
+                ndc.set((pointerPosition.x - rect.left) / rect.width * 2 - 1, -(pointerPosition.y - rect.top) / rect.height * 2 + 1)
+                ray.setFromCamera(ndc, camera)
+                setHovered(pickLandmark(THREE, ray.ray, places, R + .1))
+                destinationHint.hidden = !hovered
+                destinationHint.style.left = `${clamp(pointerPosition.x - rect.left + 16, 12, W - Math.min(250, W - 24))}px`
+                destinationHint.style.top = `${clamp(pointerPosition.y - rect.top + 20, 12, Hh - 65)}px`
+            }
+            for (const p of places) {
+                const active = hovered === p
+                p.beacon.material.opacity = damp(p.beacon.material.opacity, active ? .85 : 0, 14, dt)
+                p.beacon.visible = p.beacon.material.opacity > .015
+                const pulse = active && !reduced ? 1 + Math.sin(uTime.value * 3) * .015 : 1
+                p.beacon.scale.setScalar(pulse)
+            }
+        }
         const labelEls = places.map((p, i) => {
             const el = doc.createElement("button")
             el.type = "button"
             el.className = "tp-pill"
-            el.innerHTML = `<i>${String(i + 1).padStart(2, "0")}</i>${p.label}<b>${p.title}</b>`
+            el.innerHTML = `<i>${String(i + 1).padStart(2, "0")}</i><span>${p.label}</span><b>${p.title}</b><em>Fly & land ↗</em>`
+            el.title = `Fly to ${p.label} · ${p.title}`
+            el.addEventListener("pointerenter", () => { pointerPosition = null; setHovered(p) })
+            el.addEventListener("pointerleave", () => setHovered(null))
+            el.addEventListener("focus", () => { pointerPosition = null; setHovered(p) })
+            el.addEventListener("blur", () => setHovered(null))
             el.setAttribute("aria-label", "Fly to " + p.label)
             el.addEventListener("pointerdown", (e) => e.stopPropagation())
             el.addEventListener("click", (e) => {
@@ -2004,6 +2014,12 @@ function boot() {
             const p = places.find((x) => x.key === key)
             if (!p) return
             start()
+            pointerPosition = null
+            setHovered(null)
+            root.focus({ preventScroll: true })
+            cam.yawT = 0
+            cam.pitchT = 0
+            cam.zoomT = 1
             if (
                 pilot.key === key &&
                 (pilot.mode === "goto" || pilot.mode === "land" || pilot.mode === "takeoff")
@@ -2060,6 +2076,16 @@ function boot() {
             cam.yawT = 0.35 // step back to see the building and the ship together
             emit("leave", key)
         }
+        function manualFlight() {
+            const previous = state.docked || pilot.key
+            state.docked = null
+            sp.landed = false
+            pilot = { mode: "manual" }
+            if (previous) emit("leave", previous)
+            setMode("chase")
+            setHovered(null)
+            root.focus({ preventScroll: true })
+        }
         function flyTo(dir) {
             start()
             if (state.docked) close()
@@ -2080,7 +2106,8 @@ function boot() {
             pointers = new Map()
         let dragged = 0,
             pinch0 = 0,
-            zoom0 = 0
+            zoom0 = 0,
+            suppressClick = false
         const cam = {
             yaw: 0,
             yawT: 0,
@@ -2100,18 +2127,28 @@ function boot() {
             if (!o.interactive) return
             root.focus({ preventScroll: true })
             pointers.set(e.pointerId, { x: e.clientX, y: e.clientY })
+            if (pointers.size === 1) suppressClick = false
             dragged = 0
             if (pointers.size === 2) {
+                suppressClick = true
                 const [a, b] = [...pointers.values()]
                 pinch0 = Math.hypot(a.x - b.x, a.y - b.y)
                 zoom0 = cam.zoomT
             }
+            pointerPosition = null
+            setHovered(null)
+            renderer.domElement.style.cursor = "grabbing"
             root.setPointerCapture && root.setPointerCapture(e.pointerId)
             if (soundOn) resumeAudio()
         }
         const onMove = (e) => {
             const p = pointers.get(e.pointerId)
-            if (!p) return
+            if (!p) {
+                if (!coarse && e.target === renderer.domElement) {
+                    pointerPosition = { x: e.clientX, y: e.clientY }
+                } else if (!e.target.closest?.(".tp-pill")) { pointerPosition = null; setHovered(null) }
+                return
+            }
             const dx = e.clientX - p.x,
                 dy = e.clientY - p.y
             p.x = e.clientX
@@ -2128,7 +2165,7 @@ function boot() {
                 if (state.mode === "overview") {
                     cam.ovAz -= dx * 0.005
                     cam.ovEl = clamp(cam.ovEl + dy * 0.004, -1.2, 1.2)
-                } else if (!state.docked) {
+                } else {
                     cam.yawT -= dx * 0.006
                     cam.pitchT = clamp(cam.pitchT + dy * 0.004, -0.35, 0.6)
                 }
@@ -2137,23 +2174,20 @@ function boot() {
         const onUp = (e) => {
             const p = pointers.get(e.pointerId)
             pointers.delete(e.pointerId)
-            if (!p || dragged > 8 || pointers.size > 0) return
+            renderer.domElement.style.cursor = "grab"
+            if (!p || pointers.size > 0 || suppressClick) return
+            if (dragged > 8) {
+                if (!coarse) pointerPosition = { x: e.clientX, y: e.clientY }
+                return
+            }
             const r = renderer.domElement.getBoundingClientRect()
             ndc.set(
                 ((e.clientX - r.left) / r.width) * 2 - 1,
                 -((e.clientY - r.top) / r.height) * 2 + 1
             )
             ray.setFromCamera(ndc, camera)
-            const hits = ray.intersectObjects(placeGroups, true)
-            if (hits.length) {
-                let n = hits[0].object
-                while (n && !n.userData.place) n = n.parent
-                if (n) {
-                    visit(n.userData.place.key)
-                    return
-                }
-            }
-            if (state.docked) return
+            const destination = pickLandmark(THREE, ray.ray, places, R + .1)
+            if (destination) { visit(destination.key); return }
             const th = ray.intersectObject(landMesh, false)
             if (th.length) flyTo(th[0].point.clone().normalize())
         }
@@ -2180,13 +2214,12 @@ function boot() {
                     )
                 return
             }
-            if (state.docked) return
             cam.zoomT = clamp(
                 cam.zoomT * (1 + Math.sign(e.deltaY) * 0.08),
                 0.7,
                 1.8
             )
-            if (cam.zoomT >= 1.75 && e.deltaY > 0) {
+            if (!state.docked && cam.zoomT >= 1.75 && e.deltaY > 0) {
                 setMode("overview")
                 cam.ovDist = cam.fitDist
             }
@@ -2207,16 +2240,11 @@ function boot() {
                 return
             if (e.code === "Escape") {
                 if (state.docked) close()
-                helpEl && helpEl.classList.remove("on")
+                if (helpEl) { helpEl.classList.remove("on"); helpEl.inert = true; helpEl.setAttribute("aria-hidden", "true") }
+                ctrlEl?.querySelector('[aria-expanded]')?.setAttribute("aria-expanded", "false")
                 return
             }
-            const t = e.target,
-                free =
-                    !t ||
-                    t === root ||
-                    t === doc.body ||
-                    t === doc.documentElement
-            if (!free) return
+            if (e.target && !root.contains(e.target) && e.target !== doc.body && e.target !== doc.documentElement) return
             if (
                 [
                     "KeyW",
@@ -2231,22 +2259,19 @@ function boot() {
                     "ShiftRight",
                 ].includes(e.code)
             ) {
-                if (state.docked && t !== root) return // reading a panel: arrows scroll the page
                 keys.add(e.code)
                 start()
                 e.preventDefault()
                 if (!e.code.startsWith("Shift")) {
-                    if (state.docked) close()
-                    else if (pilot.mode !== "takeoff") {
-                        const previous = pilot.key
-                        pilot = { mode: "manual" }
-                        if (previous) emit("leave", previous)
-                    }
+                    if (pilot.mode !== "manual") manualFlight()
                     setMode("chase")
                 }
             }
         }
         const onKeyUp = (e) => keys.delete(e.code)
+        const onBlur = () => { keys.clear(); pointers.clear(); pointerPosition = null; setHovered(null) }
+        win.addEventListener("blur", onBlur)
+        root.addEventListener("pointerleave", () => { pointerPosition = null; setHovered(null) })
         root.addEventListener("pointerdown", onDown)
         root.addEventListener("pointermove", onMove)
         root.addEventListener("pointerup", onUp)
@@ -2323,10 +2348,10 @@ function boot() {
                   void main(){
                     float b=smoothstep(uRange,uRange+.34,abs(vUv.y-uFocus))*uAmt*1.1;
                     vec4 c=texture2D(tDiffuse,vUv);
-                    if(b>.05){ // 12-tap golden-angle disc, rotated per pixel to hide the pattern
-                      float a0=h(vUv*731.)*6.2831; vec4 s=c; float w=1.;
-                      for(int i=1;i<=12;i++){ float fi=float(i); float r=sqrt(fi/12.); float a=a0+fi*2.39996; vec2 o=vec2(cos(a),sin(a))*r*b*uPx*2.4; s+=texture2D(tDiffuse,vUv+o); w+=1.; }
-                      c=s/w; }
+                    vec3 dx=texture2D(tDiffuse,vUv+vec2(uPx.x,0.)).rgb-texture2D(tDiffuse,vUv-vec2(uPx.x,0.)).rgb;
+                    vec3 dy=texture2D(tDiffuse,vUv+vec2(0.,uPx.y)).rgb-texture2D(tDiffuse,vUv-vec2(0.,uPx.y)).rgb;
+                    float edge=smoothstep(.15,.65,length(dx)+length(dy));
+                    c.rgb*=1.-edge*.20;
                     vec2 d=vUv-.5; c.rgb*=1.-dot(d,d)*uVig*2.2;
                     float l=dot(c.rgb,vec3(.2126,.7152,.0722)); c.rgb=mix(vec3(l),c.rgb,1.10);
                     c.rgb+=(h(vUv*vec2(1920.,1080.)+fract(uTime))-.5)*.002;
@@ -2342,14 +2367,18 @@ function boot() {
             const r = container.getBoundingClientRect()
             W = Math.max(1, r.width)
             Hh = Math.max(1, r.height)
+            pointerPosition = null
+            setHovered(null)
             renderer.setSize(W, Hh, false)
+            labelEls.forEach(el => { el._hw = 0 })
             camera.aspect = W / Hh
             camera.fov = camera.aspect < 1 ? 50 : 38
             camera.updateProjectionMatrix()
             const vHalf = (camera.fov * Math.PI) / 360,
                 hHalf = Math.atan(Math.tan(vHalf) * camera.aspect)
             const prevFit = cam.fitDist
-            cam.fitDist = (R * 1.42) / Math.sin(Math.min(vHalf, hHalf))
+            const worldRadius = Math.max(R * 1.35, ...places.map(p => groundAt(p.dir) + p.height + 2))
+            cam.fitDist = worldRadius / Math.sin(Math.min(vHalf, hHalf))
             if (Math.abs(cam.ovDist - prevFit) < 1) cam.ovDist = cam.fitDist
             if (composer) {
                 composer.setPixelRatio(dpr)
@@ -2544,7 +2573,7 @@ function boot() {
                         )
                 }
             // speed and height ride on springs: they keep their momentum when the pilot mode changes, so nothing jolts
-            sdNum(sp, "speed", wantSpeed, pilot.mode === "goto" ? 0.6 : 0.4, dt)
+            sdNum(sp, "speed", wantSpeed, pilot.mode === "goto" ? 0.6 : pilot.mode === "manual" ? .14 : .4, dt)
             if (Math.abs(sp.speed) > 1e-5)
                 moveOnSphere((sp.speed * dt * 30) / sp.alt)
             sp.turn = damp(sp.turn, turn, 4, dt)
@@ -2604,7 +2633,9 @@ function boot() {
                 .applyQuaternion(p.group.quaternion)
                 .normalize()
             const side = new THREE.Vector3().crossVectors(n, fwd).normalize()
-            const t = 1.1,
+            fwd.applyAxisAngle(n, cam.yaw)
+            side.crossVectors(n, fwd).normalize()
+            const t = 1.1 + cam.pitch,
                 w = n
                     .clone()
                     .multiplyScalar(Math.cos(t))
@@ -2613,9 +2644,9 @@ function boot() {
                     .normalize()
             const look = b
                 .clone()
-                .addScaledVector(n, p.height * (p.focus || .35))
+                .addScaledVector(n, (p.spec?.lift || 0) + (p.height - (p.spec?.lift || 0)) * (p.focus || .35))
                 .addScaledVector(fwd, 2.4)
-            const dist = (p.spec?.cameraDistance || Math.max(23 + p.height * 1.6, (p.width || 10) * 2.4)) * (W < 810 ? 1.35 : 1)
+            const dist = cam.zoom * (p.spec?.cameraDistance || Math.max(23 + p.height * 1.6, (p.width || 10) * 2.4)) * (W < 810 ? 1.35 : 1)
             return {
                 pos: look.clone().addScaledVector(w, dist),
                 look,
@@ -2683,9 +2714,9 @@ function boot() {
             f: new THREE.Vector3(),
         }
         function updateCamera(dt) {
-            cam.yaw = damp(cam.yaw, cam.yawT, 4, dt)
-            cam.pitch = damp(cam.pitch, cam.pitchT, 4, dt)
-            cam.zoom = damp(cam.zoom, cam.zoomT, 4, dt)
+            cam.yaw = damp(cam.yaw, cam.yawT, 10, dt)
+            cam.pitch = damp(cam.pitch, cam.pitchT, 10, dt)
+            cam.zoom = damp(cam.zoom, cam.zoomT, 10, dt)
             if (!pointers.size && Math.abs(sp.speed) > 0.05)
                 cam.yawT = damp(cam.yawT, 0, 0.8, dt)
             const docked = !!state.docked
@@ -2709,7 +2740,7 @@ function boot() {
                 spr.hdSt = 1.6
             } // retarget gently
             spr.hdSt = Math.max(0.6, (spr.hdSt || 0.6) - dt * 0.5)
-            if (isFinite(hdT.x)) sdVec(spr.hd, spr.hdW, hdT, spr.hdSt, dt)
+            if (isFinite(hdT.x)) sdVec(spr.hd, spr.hdW, hdT, pilot.mode === "manual" ? .18 : spr.hdSt, dt)
             spr.hd.copy(tangentTo(sp.u, spr.hd))
             let st = 0.5 // smooth time (s)
             const kind =
@@ -2733,7 +2764,7 @@ function boot() {
                 want.pos.copy(v.pos)
                 want.look.copy(v.look)
                 want.up.copy(v.up)
-                st = 1.0
+                st = pointers.size ? .18 : .4
             } else if (state.mode === "overview") {
                 if (!pointers.size && !reduced) cam.ovAz -= dt * 0.03
                 const ce = Math.cos(cam.ovEl)
@@ -2773,7 +2804,7 @@ function boot() {
                 2.4,
                 spr.dir.angleTo(d1) * 2.4 + Math.abs(spr.r - r1) / 35
             )
-            st += Math.max(tr * (spr.trAmt || 1.3), far)
+            st += pilot.mode === "manual" || pointers.size ? Math.min(.15, far) : Math.max(tr * (spr.trAmt || 1.3), far)
             sdRot(spr.dir, spr.dirW, d1, st, dt)
             sdNum(spr, "r", r1, st * 1.1, dt)
             camPos.copy(spr.dir).multiplyScalar(Math.max(spr.r, R + 3))
@@ -2866,10 +2897,18 @@ function boot() {
                     y = clamp(ry, 60, Hh - 20)
                 const show =
                     facing > 0.12 &&
-                    state.docked !== p.key &&
                     !off &&
                     !(pilot.mode === "land" && pilot.key === p.key)
                 const op = show ? clamp((facing - 0.12) / 0.25, 0, 1) : 0
+                const selected = state.docked === p.key
+                if (el._selected !== selected) {
+                    el._selected = selected
+                    el.classList.toggle("is-current", selected)
+                    el.setAttribute("aria-current", selected ? "location" : "false")
+                }
+                const action = el.querySelector("em")
+                const text = selected ? "You’re here ✓" : pilot.key === p.key ? "Flying…" : "Fly & land ↗"
+                if (action.textContent !== text) { action.textContent = text; el._hw = 0 }
                 if (Math.abs((el._op ?? -1) - op) > 0.02) {
                     el._op = op
                     el.style.opacity = String(op)
@@ -2977,31 +3016,6 @@ function boot() {
                     (b.scale.y =
                         0.3 + Math.abs(Math.sin(uTime.value * 8 + i)) * 0.4)
             )
-            turbines.forEach((t) => (t.hub.rotation.z += dt * t.sp))
-            boats.forEach((b) => {
-                const axis = tmpV.crossVectors(b.u, b.h).normalize(),
-                    nu = b.u.clone().applyAxisAngle(axis, b.sp * dt)
-                if (radiusAt(nu) > R - 0.35)
-                    b.h.applyAxisAngle(b.u, Math.PI * 0.6)
-                else {
-                    b.u.copy(nu)
-                    b.h.applyAxisAngle(axis, b.sp * dt)
-                }
-                b.h = tangentTo(b.u, b.h)
-                b.g.position
-                    .copy(b.u)
-                    .multiplyScalar(
-                        R +
-                            0.12 +
-                            Math.sin(uTime.value * 1.5 + b.sp * 100) * 0.04
-                    )
-                basis.makeBasis(
-                    tmpV2.crossVectors(b.u, b.h).normalize(),
-                    b.u,
-                    b.h
-                )
-                b.g.quaternion.setFromRotationMatrix(basis)
-            })
             places.forEach((p) => {
                 const u = p.group.userData
                 if (u.dome && !reduced) u.dome.rotation.y += dt * 0.08
@@ -3010,6 +3024,8 @@ function boot() {
                         1 + (0.5 + 0.5 * Math.sin(uTime.value * 2.6)) * 2.5
             })
             updateLabels()
+            updateHover(dt)
+            if (root.dataset.flightMode !== pilot.mode) root.dataset.flightMode = pilot.mode
             if (audio && soundOn && audio.ctx.currentTime > audio.next) {
                 chime()
                 audio.next = audio.ctx.currentTime + 9 + Math.random() * 9
@@ -3207,6 +3223,7 @@ function boot() {
                 io.disconnect()
                 win.removeEventListener("keydown", onKey)
                 win.removeEventListener("keyup", onKeyUp)
+                win.removeEventListener("blur", onBlur)
                 win.removeEventListener(EVT + ":command", onCmd)
                 win.removeEventListener(EVT, onHash)
                 win.removeEventListener("popstate", onPop)

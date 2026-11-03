@@ -30,3 +30,15 @@ button:focus-visible, a:focus-visible { outline: 2px solid #f5b634; outline-offs
 .credits-page a { color: inherit; text-underline-offset: 3px; }
 @media (max-width: 600px) { .dragon-world .tp-ctrl { left: 11px; bottom: 14px; gap: 6px; } .dragon-world .tp-help { left: 53px; bottom: 14px; } .dragon-world .tp-pill b { display: none; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; } }
+
+/* Destination affordances stay attached to the world, with an explicit travel action. */
+.dragon-world .tp-pill { transition: opacity .2s, background .16s, border-color .16s, box-shadow .16s; min-height: 31px; border-color: #173c5c38; }
+.dragon-world .tp-pill em { color: #9c4b1c; font: 700 9px/1.2 Arial, sans-serif; font-style: normal; padding-left: 7px; border-left: 1px solid #8b6a3a33; }
+.dragon-world .tp-pill:hover, .dragon-world .tp-pill:focus-visible, .dragon-world .tp-pill.is-hover { background: #fff0bbf5; border-color: #ecab32; box-shadow: 0 0 0 3px #ffc84830, 0 4px 15px #12375225; }
+.dragon-world .tp-pill.is-current i { background: #2e7f65; color: #fff4cf; }
+.dragon-world .tp-pill.is-current em { color: #266d59; }
+.tp-destination-hint { position: absolute; z-index: 4; pointer-events: none; display: grid; gap: 5px; max-width: min(250px, calc(100vw - 24px)); padding: 10px 13px; border-left: 3px solid #efb333; border-radius: 3px 9px 9px 3px; background: #fff6dfee; color: #193b52; box-shadow: 0 5px 18px #14355222; font: 11px/1.4 Arial, sans-serif; }
+.tp-destination-hint[hidden] { display: none; }
+.tp-destination-hint strong { font-size: 11px; }
+.tp-destination-hint span { font-size: 10px; color: #975220; }
+@media (max-width: 600px) { .dragon-world .tp-pill { gap: 5px; padding: 5px 7px 5px 5px; } .dragon-world .tp-pill em { font-size: 8px; padding-left: 5px; } }

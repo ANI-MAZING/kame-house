@@ -29,7 +29,7 @@ npm start -- --port 3001
 | About | Goku’s Childhood Home — tiled-roof home and bamboo garden |
 | Projects | Capsule Corp — imported campus and domed headquarters |
 | Experience | World Martial Arts Tournament — arena, stands, and entrance |
-| Skills | Dende’s Lookout — floating temple and courtyard landing |
+| Skills | Dende’s Lookout — elevated temple, narrow stem, and courtyard landing |
 | Journal | Hyperbolic Time Chamber — ornate chamber and plaza |
 | Contact | Capsule Corp Spaceship — landed vessel and boarding ramp |
 
@@ -37,11 +37,11 @@ The supplied `DragonBall_Portfolio_Globe.tsx` is the base for `src/components/pl
 
 ## Controls
 
-- WASD or arrow keys: fly Nimbus. Shift: faster.
+- WASD or arrow keys: fly Nimbus, taking over immediately from landing or autopilot. Shift: faster.
 - Click/tap a landmark, or its floating label: fly there and land.
 - Click the same destination again during flight: land immediately.
-- Drag: orbit the planet or look around while flying.
-- Scroll/pinch: zoom.
+- Drag: orbit the planet, look around while flying, or orbit a landed destination.
+- Scroll/pinch: zoom, including while landed.
 - Escape: take off. The globe control returns to the overview.
 - The small transparent vertical controls at the lower left show keyboard help, change the view, toggle day/night, and enable ambient synthesized sound.
 - URL hashes support direct links and browser history: `#home`, `#about`, `#projects`, `#experience`, `#skills`, `#journal`, `#contact`.
@@ -88,3 +88,7 @@ The source landmarks total approximately 220 MB. Their web copies total approxim
 Model credits are available at `/credits` through the help control and in `public/models/landmarks/CREDITS.md`. Dende’s Lookout is CC BY-NC 4.0; the other landmarks are CC BY 4.0, as recorded in their embedded metadata.
 
 Opaque landmarks, terrain, and vegetation share a three-band cel ramp. Saturated blue skies, turquoise water, warm sunlight, and clearer shadows give the scene an anime palette. Goku and Nimbus retain their native proportions under one uniform scale, with adjusted landing height and a larger Kame House site.
+
+Destination picking uses cached model bounds rather than triangle-by-triangle raycasts, with Earth occlusion. Focused scene controls also accept flight keys; focus loss clears held input. The landed camera supports drag and zoom. Generic boats and wind turbines are replaced with ochre, green-topped rock formations. A lightweight ink-edge pass replaces the multi-tap blur.
+
+Interaction regression checks (Node.js 22.18+ for native TypeScript loading): `node --test tests/landmark-interaction.test.mjs`.
