@@ -1,0 +1,14 @@
+:root { font-family: Inter, system-ui, sans-serif; color: #141619; background: #eeebe4; }
+* { box-sizing: border-box; }
+html, body, main { margin: 0; width: 100%; height: 100%; overflow: hidden; }
+main { position: relative; }
+.portfolio-header { position: absolute; top: 0; left: 0; width: 100%; padding: 30px 32px; display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; pointer-events: none; }
+.identity { color: inherit; text-decoration: none; display: flex; flex-direction: column; gap: 8px; pointer-events: auto; padding: 10px 12px; margin: -10px -12px; border: 1px solid #ffffff60; border-radius: 14px; background: #ffffffbf; backdrop-filter: blur(12px); }
+.identity span { font: 30px/1 Georgia, serif; letter-spacing: -.5px; }
+.identity small { font-size: 12px; opacity: .65; }
+nav { display: flex; gap: 4px; padding: 5px; border: 1px solid #ffffff60; border-radius: 999px; background: #ffffffa6; backdrop-filter: blur(12px); pointer-events: auto; }
+nav button { color: inherit; border: 0; background: none; border-radius: 999px; padding: 10px 14px; font: 500 12px/1 system-ui, sans-serif; cursor: pointer; }
+nav button:hover { background: #17806d18; }
+nav button:focus-visible, .identity:focus-visible { outline: 2px solid #17806d; outline-offset: 3px; }
+@media(max-width: 640px) { .portfolio-header { padding: 22px 20px; flex-wrap: wrap; gap: 18px; } .identity span { font-size: 27px; } nav { margin-left: auto; } nav button { padding: 9px 10px; font-size: 11px; } }
+.javascript-notice { position: fixed; inset: 0; z-index: 2147483100; display: grid; place-items: center; padding: 32px; text-align: center; background: #eeebe4; font-size: 18px; }
