@@ -53,6 +53,7 @@ The radar counts the unique landmarks visited during the current page session. I
 - `src/lib/portfolio.ts`: identity, colors, destination labels.
 - `src/components/planet/PlanetExperience.tsx`: page layout, navigation, radar status.
 - `src/components/planet/DragonBallGlobe.tsx`: models, lighting, terrain, flight simulation.
+- `src/components/planet/NimbusCloud.ts`: sculpted golden Nimbus, spiral details, and attached flowing tail.
 - `src/components/planet/PlanetLoader.tsx`: wireframe intro and loading progress.
 - `src/components/planet/DragonBall.tsx`: one-through-seven star icons.
 - `src/app/globals.css`: theme and responsive layout.
@@ -75,4 +76,4 @@ The name and creative-developer label come from the supplied file. Personal proj
 
 “Son Goku and Kintoun Nimbus” by [Antouss](https://sketchfab.com/antouss), [source model](https://sketchfab.com/3d-models/son-goku-and-kintoun-nimbus-0e05229282e644ab978d7d9c09ab4ec2), is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The website also displays attribution in the footer. The original GLB binary is preserved; runtime transforms normalize it to the flight controller. The original unlit painted textures are retained.
 
-The loader waits for the character and textures before entry. The rider leans and bobs with flight, trails golden Nimbus wisps, and hovers over landing pads. A small cloud fallback and retry action keep the world usable if loading fails. Asset cleanup handles asynchronous loads that finish after a development remount or unmount.
+The loader waits for the character and textures before entry. The rider leans and bobs with flight and hovers over landing pads. Nimbus uses rounded golden lobes, warm outlines, spiral details, and a long attached tapered tail based on the supplied visual reference. The tail gently follows turns; there are no movement particles or smoke. The procedural cloud and a retry action keep the world usable if the character fails to load. Asset cleanup handles asynchronous loads that finish after a development remount or unmount.

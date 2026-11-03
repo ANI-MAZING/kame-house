@@ -6,6 +6,7 @@
    Events: window "planet" {type,key}; commands: window "planet:command" {type:"visit",key} | {type:"close"} */
 import { useEffect, useRef, useState } from "react"
 import { KIT } from "./PlanetKit.tsx"
+import { createNimbusCloud } from "./NimbusCloud"
 
 const ADDONS = [
     "postprocessing/EffectComposer",
@@ -1705,15 +1706,8 @@ function boot() {
         let riderReady = false, riderFrames = 0, riderModel = null, riderError = null
         root.dataset.rider = "loading"
 
-        // A small Nimbus holds the place while the authored model downloads.
-        const fallbackCloud = new THREE.Group()
-        const cloudMaterial = new THREE.MeshStandardMaterial({ color: C("#ffd45b"), roughness: 1 })
-        for (const [x, y, z, size] of [[0, -.2, 0, .7], [-.5, -.2, .1, .5], [.5, -.25, .1, .5], [0, -.2, -.7, .5], [0, -.15, .65, .5]]) {
-            const puff = mesh(new THREE.SphereGeometry(size, 12, 8), cloudMaterial, x, y, z)
-            puff.scale.y = .6
-            fallbackCloud.add(puff)
-        }
-        shipBody.add(fallbackCloud)
+        const nimbus = createNimbusCloud(THREE, D.mergeGeometries)
+        shipBody.add(nimbus.group)
 
         function disposeRider(model) {
             const geometries = new Set(), materials = new Set(), textures = new Set()
@@ -1769,16 +1763,17 @@ function boot() {
                 model.position.set(-center.x * scale, -.7 - bounds.min.y * scale, -center.z * scale)
                 model.traverse((part) => {
                     if (!part.isMesh) return
+                    const materials = Array.isArray(part.material) ? part.material : [part.material]
+                    // Retain Goku's authored mesh and texture; the reference-inspired
+                    // Nimbus replaces the GLB's original cloud without changing the asset.
+                    if (materials.some((material) => /nimbus/i.test(material.name))) part.visible = false
                     part.castShadow = true
                     part.receiveShadow = true
-                    const materials = Array.isArray(part.material) ? part.material : [part.material]
                     materials.forEach((material) => {
                         material.toneMapped = false
                         if (material.map) material.map.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy())
                     })
                 })
-                fallbackCloud.removeFromParent()
-                disposeRider(fallbackCloud)
                 riderModel = model
                 shipBody.add(model)
                 riderReady = true
@@ -1787,26 +1782,6 @@ function boot() {
             }, undefined, riderFailed)
         }
         loadRider()
-
-        const trail = []
-        for (let i = 0; i < 14; i++) {
-            const s = new THREE.Sprite(
-                new THREE.SpriteMaterial({
-                    map: glowTex,
-                    color: C("#ffcf55"),
-                    transparent: true,
-                    depthWrite: false,
-                    blending: THREE.AdditiveBlending,
-                    opacity: 0,
-                })
-            )
-            s.scale.setScalar(0.6)
-            s.visible = false
-            scene.add(s)
-            trail.push({ s, life: 0 })
-        }
-        let trailI = 0,
-            trailAcc = 0
 
         // ship state on the sphere: u = up (unit position), h = heading tangent
         const tangentTo = (u, t) =>
@@ -2679,23 +2654,7 @@ function boot() {
                 dt
             )
             shipBody.rotation.set(sp.pitch, 0, sp.roll)
-            trailAcc += dt * Math.abs(sp.speed) * 60
-            while (trailAcc > 1 && !sp.landed) {
-                trailAcc -= 1
-                const tr = trail[trailI++ % trail.length]
-                tr.life = 1
-                tr.s.visible = true
-                shipBody.localToWorld(
-                    tr.s.position.set(0, -.25, -1.5)
-                )
-            }
-            trail.forEach((t) => {
-                if (!t.s.visible) return
-                t.life = Math.max(0, t.life - dt * 1.4)
-                t.s.material.opacity = t.life * 0.55
-                t.s.scale.setScalar(0.3 + (1 - t.life) * 0.9)
-                t.s.visible = t.life > 0.01
-            })
+            nimbus.update(uTime.value, sp.speed, sp.turn, reduced)
             if (audio) {
                 audio.eg.gain.setTargetAtTime(
                     soundOn ? clamp(Math.abs(sp.speed) * 0.5, 0, 0.12) : 0,
@@ -3339,6 +3298,8 @@ function boot() {
                     disposeRider(riderModel)
                     riderModel = null
                 }
+                nimbus.group.removeFromParent()
+                disposeRider(nimbus.group)
                 scene.traverse((m) => {
                     if (m.geometry) m.geometry.dispose()
                     if (m.material)
