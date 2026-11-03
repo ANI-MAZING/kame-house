@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import { portfolio, type Destination } from "@/lib/portfolio";
-import { aboutDescription, contact, experience, journal, projects, sectionNotes, skills } from "@/lib/portfolio-content";
+import { aboutDescription, awards, contact, education, experience, interests, journal, projects, sectionNotes, skillCategories, skills } from "@/lib/portfolio-content";
 import DragonBall from "./DragonBall";
 import FieldIcon from "./FieldIcon";
 
@@ -48,25 +48,25 @@ export default function SectionPanel({ section, onClose, onNavigate }: Props) {
 
     {section === "about" && <>
       <div className="portrait-placeholder" role="img" aria-label="Portrait placeholder; photo coming later"><span className="portrait-corner">PROFILE / 02</span><FieldIcon name="person" /><span>Portrait coming soon</span></div>
-      <div className="profile-name"><h2>Aniruddha Gharat</h2><span>Creative Developer · Web / Cloud / AI</span></div>
+      <div className="profile-name"><h2>{portfolio.name}</h2><span>Full-stack web · Applied AI</span></div>
       <p className="about-description">{aboutDescription}</p>
+      <div className="education-card"><div><strong>{education.degree}</strong><span>{education.dates}</span></div><span>{education.school}</span><small>{education.university} · {education.location}</small></div>
       <Divider label="CURRENT INTERESTS" />
-      <div className="field-tags"><span>Thoughtful interfaces</span><span>Cloud systems</span><span>Applied AI</span></div>
+      <div className="field-tags">{interests.map(interest => <span key={interest}>{interest}</span>)}</div>
       <div className="field-link-row"><button onClick={() => onNavigate("projects")}>Explore projects <FieldIcon name="arrow" /></button><button onClick={() => onNavigate("contact")}>Say hello <FieldIcon name="arrow" /></button></div>
     </>}
 
     {section === "projects" && <>
-      <p>A few ideas from the workshop. Explore the cards below for a glimpse of what can live here.</p>
-      <div className="sample-notice">Sample projects · preview links are placeholders</div>
+      <p>Three products from the workshop: turning resumes into portfolios, simplifying invoicing, and building developer profiles.</p>
       <div className="project-list">{projects.map(project => <article className={`project-card project-${project.kind}`} key={project.id}>
-        <div className="project-preview" aria-hidden="true"><span className="project-number">QUEST {project.id}</span><FieldIcon name={project.kind} /><div className="preview-lines"><i /><i /><i /></div><small>CONCEPT PREVIEW</small></div>
-        <div className="project-copy"><h2>{project.title}</h2><p>{project.description}</p><div className="field-tags">{project.tags.map(tag => <span key={tag}>{tag}</span>)}</div><a href={project.href} target="_blank" rel="noopener noreferrer">View project <span aria-hidden="true">↗</span></a></div>
+        <div className="project-preview" aria-hidden="true"><span className="project-number">QUEST {project.id}</span><FieldIcon name={project.kind} /><div className="preview-lines"><i /><i /><i /></div><small>PERSONAL PROJECT</small></div>
+        <div className="project-copy"><h2>{project.title}</h2><span className="project-subtitle">{project.subtitle}</span><p>{project.description}</p><ul className="field-highlights">{project.highlights.map(item => <li key={item}>{item}</li>)}</ul><div className="field-tags">{project.tags.map(tag => <span key={tag}>{tag}</span>)}</div><a href={project.href} target="_blank" rel="noopener noreferrer">View project <span aria-hidden="true">↗</span></a></div>
       </article>)}</div>
     </>}
 
     {section === "skills" && <>
       <p>A developer’s toolkit, collected one build at a time. Select an ability to read its field notes.</p>
-      <div className="skill-filters" role="group" aria-label="Filter skills">{["All", "Web", "Cloud", "AI"].map(group => <button key={group} aria-pressed={category === group} onClick={() => {
+      <div className="skill-filters" role="group" aria-label="Filter skills">{skillCategories.map(group => <button key={group} aria-pressed={category === group} onClick={() => {
         setCategory(group);
         const first = skills.find(skill => group === "All" || skill.group === group);
         if (first) setSkillId(first.id);
@@ -75,20 +75,21 @@ export default function SectionPanel({ section, onClose, onNavigate }: Props) {
         setSkillId(skill.id);
         abilityRef.current?.scrollIntoView({ block: "nearest", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
       }}><span className="skill-square"><FieldIcon name={skill.mark} /></span><span>{skill.name}</span></button>)}</div>
-      <div className="ability-detail" ref={abilityRef} aria-live="polite"><div className={`ability-icon color-${selectedSkill.color}`}><FieldIcon name={selectedSkill.mark} /></div><div><h2>{selectedSkill.name}</h2><p>{selectedSkill.description}</p></div><div className="ability-foot"><span>{selectedSkill.focus}</span><b>{selectedSkill.group}</b></div></div>
+      <div className="ability-detail" ref={abilityRef} aria-live="polite"><div className={`ability-icon color-${selectedSkill.color}`}><FieldIcon name={selectedSkill.mark} /></div><div><h2>{selectedSkill.name}</h2><p>{selectedSkill.description}</p><div className="field-tags skill-related">{selectedSkill.related.map(item => <span key={item}>{item}</span>)}</div></div><div className="ability-foot"><span>{selectedSkill.focus}</span><b>{selectedSkill.group}</b></div></div>
       <Divider label="ALWAYS LEARNING" /><p className="field-small">Good tools change. Curiosity, clear thinking, and care for the details travel well.</p>
     </>}
 
     {section === "experience" && <>
-      <p>Every chapter brings a new challenge, a new team, and something worth carrying forward.</p>
-      <div className="sample-notice">Experience placeholders · your roles and dates go here</div>
-      <ol className="experience-list">{experience.map(item => <li key={item.id}><span className="timeline-node">{item.id}</span><div><small>{item.dates}</small><h2>{item.role}</h2><span className="experience-company">{item.company}</span><p>{item.description}</p><div className="field-tags">{item.tags.map(tag => <span key={tag}>{tag}</span>)}</div></div></li>)}</ol>
+      <p>Frontend engineering, accessible interfaces, and helping others build with AI.</p>
+      <ol className="experience-list">{experience.map(item => <li key={item.id}><span className="timeline-node">{item.id}</span><div><small>{item.dates}</small><h2>{item.role}</h2><span className="experience-company">{item.company}{item.location ? ` · ${item.location}` : ""}</span><p>{item.description}</p><ul className="field-highlights">{item.highlights.map(highlight => <li key={highlight}>{highlight}</li>)}</ul><div className="field-tags">{item.tags.map(tag => <span key={tag}>{tag}</span>)}</div></div></li>)}</ol>
     </>}
+
+    {section === "experience" && <><Divider label="HACKATHONS & AWARDS" /><div className="awards-list">{awards.map(award => <article key={award.title}><span aria-hidden="true">✦</span><div><h2>{award.href ? <a href={award.href} target="_blank" rel="noopener noreferrer">{award.title} ↗</a> : award.title}</h2><p>{award.description}</p></div></article>)}</div></>}
 
     {section === "journal" && <>
       <p>Sketches, experiments, and lessons from the space between an idea and a finished thing.</p>
-      <div className="sample-notice">Sample entries · a home for your future writing</div>
-      <div className="journal-list">{journal.map(entry => <details key={entry.id}><summary><span className="journal-number">{entry.id}</span><span><small>{entry.category}</small><strong>{entry.title}</strong></span><span className="journal-plus" aria-hidden="true">+</span></summary><p className="journal-excerpt">{entry.excerpt}</p><p>{entry.body}</p></details>)}</div>
+      {!journal.length && <div className="journal-empty"><FieldIcon name="book" /><h2>Notes in the making</h2><p>Project notes, experiments, and lessons will appear here. Check back for the next chapter.</p></div>}
+      {!!journal.length && <div className="journal-list">{journal.map(entry => <details key={entry.id}><summary><span className="journal-number">{entry.id}</span><span><small>{entry.category}</small><strong>{entry.title}</strong></span><span className="journal-plus" aria-hidden="true">+</span></summary><p className="journal-excerpt">{entry.excerpt}</p><p>{entry.body}</p></details>)}</div>}
       <Divider label="FROM THE NOTEBOOK" /><div className="notebook-note"><FieldIcon name="book" /><p>Leave room for the unfinished ideas. Sometimes they become the interesting ones.</p></div>
     </>}
 
@@ -96,7 +97,6 @@ export default function SectionPanel({ section, onClose, onNavigate }: Props) {
       <div className="contact-stamp" aria-hidden="true"><FieldIcon name="mail" /><span>TRANSMISSION / OPEN</span></div>
       <h2>Have an idea in mind?</h2><p>A project, a collaboration, or a good conversation—there’s always room for a new adventure.</p>
       <Divider label="OPEN A CHANNEL" />
-      <div className="sample-notice">Sample contact details · replace with your links</div>
       <a className="contact-email" href={`mailto:${contact.email}`}><FieldIcon name="mail" /><span><small>Email</small><strong>{contact.email}</strong></span><span aria-hidden="true">↗</span></a>
       <div className="contact-socials"><a href={contact.github} target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a><a href={contact.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn <span aria-hidden="true">↗</span></a></div>
       <div className="postscript"><span aria-hidden="true">✦</span><p>Thanks for stopping by my little world.</p></div>

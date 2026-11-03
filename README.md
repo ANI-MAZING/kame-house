@@ -64,7 +64,7 @@ A blue Dragon Ball header follows the supplied reference, with the turtle emblem
 - `public/models/kid-goku-nimbus.glb`: Kid Goku and Nimbus, including textures.
 - `public/models/README.md`: original creator, source, and CC BY 4.0 license.
 
-The name and creative-developer label come from the supplied file. Section panels use clearly marked sample projects, experience entries, journal notes, and contact links. Replace them in `src/lib/portfolio-content.ts`; the About portrait is a placeholder. No real project outcomes, employers, dates, or personal contact details are claimed. Project and social preview links intentionally point to example.com.
+The section content is transcribed from the supplied resume: Folio, SendMyBill, Lynk, two work roles, VESIT education, technical skills, hackathon awards, and the actual contact/profile links. The portrait remains a placeholder and the journal is marked as coming soon; no articles were supplied. The full resume PDF and its phone number are not copied into public assets. Editable data lives in `src/lib/portfolio-content.ts`.
 
 ## Technical notes
 
@@ -92,24 +92,24 @@ Opaque landmarks, terrain, and vegetation share a three-band cel ramp. Saturated
 
 Destination picking uses cached model bounds rather than triangle-by-triangle raycasts, with Earth occlusion. Focused scene controls also accept flight keys; focus loss clears held input. The landed camera supports drag and zoom. Generic boats and wind turbines are replaced with ochre, green-topped rock formations. A lightweight ink-edge pass replaces the multi-tap blur.
 
-Interaction regression checks (Node.js 22.18+ for native TypeScript loading): `node --test tests/landmark-interaction.test.mjs`.
+Interaction regression checks (Node.js 22.18+ for native TypeScript loading): `node --test tests/*.test.mjs`.
 
 The landing prompt uses physical 3D distance to each pad, with a small exit margin to prevent flicker. Flying beneath Dende’s Lookout does not qualify as being near its deck. The prompt hides during landing, while docked, in overview, and when leaving the area. Orbital cloud shells, atmospheric wash, halo/glow sprites, vignette, and film grain have been removed; the sky, cel materials, and subtle ink edges remain.
 
 
 ## Section handbook
 
-Each of the seven destinations opens a parchment-style right panel at 34% of the desktop viewport (360–520 px). The scene fits beside it. On smaller screens the panel becomes a readable drawer with its own scroll area. Select a destination, pause over its 3D model, approach it in free flight, or land to open its notes. Close with × or Escape; WASD flight and planet overview also dismiss the panel.
+Each destination opens a floating parchment card at about 32% of the desktop viewport (350–480 px), inset 20 px from the world edges. Rounded corners, an ink border, and a soft shadow keep it separate from the globe. On smaller screens it uses 14 px margins and its own scroll area. Select a destination, deliberately pause the pointer over its stationary 3D model, or land to open its notes. Passing nearby, flying, and releasing a drag never open a popup. Close with × or Escape; WASD flight and planet overview also dismiss it.
 
 - Home: welcome illustration and linked exploration quests.
-- About: portrait placeholder, one short description, interests, and Projects/Contact shortcuts.
-- Projects: three sample project cards with technology tags and clearly marked placeholder links.
-- Experience: three editable timeline templates, without invented employers or dates.
-- Skills: square icons, All/Web/Cloud/AI filters, and a selected-ability description.
-- Journal: three expandable sample notes.
-- Contact: placeholder email and social links.
+- About: portrait placeholder, a short resume-based bio, VESIT education, interests, and Projects/Contact shortcuts.
+- Projects: Folio, SendMyBill, and Lynk, with resume-backed summaries, technology tags, and original project links.
+- Experience: Studio Manasi Doshi internship, Google Student Ambassador work, and hackathon awards.
+- Skills: square icons, All/Web/Backend/Cloud/AI/Tools filters, and related technologies from the resume.
+- Journal: a coming-soon state until real writing is supplied.
+- Contact: the resume’s actual email, GitHub, and LinkedIn links.
 
-`src/components/planet/SectionPanel.tsx` owns the presentation; `src/lib/portfolio-content.ts` holds replaceable copy and cards. `FieldIcon.tsx` supplies the square-icon illustrations. The scene emits `preview` and `nearby` events as well as `visit`/`arrive`, and intent-aware selection prevents passing landmarks from replacing the requested destination.
+`src/components/planet/SectionPanel.tsx` owns the presentation; `src/lib/portfolio-content.ts` holds replaceable copy and cards. `FieldIcon.tsx` supplies the square-icon illustrations. `src/lib/section-engagement.ts` accepts only `preview`, `visit`, and `arrive` for popup selection. Passive `nearby` events drive the landing hint only; they cannot open, replace, or reopen a popup. Hover requires a paused pointer, rechecks its target, and is suppressed during flight and drags. Regression tests cover these rules.
 
 ## Neighborhood scenery
 

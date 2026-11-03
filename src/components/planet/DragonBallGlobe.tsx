@@ -1936,6 +1936,7 @@ function boot() {
             emit("leave", key)
         }
         function manualFlight() {
+            cancelPreview()
             const previous = state.docked || pilot.key
             state.docked = null
             sp.landed = false
@@ -1983,14 +1984,15 @@ function boot() {
             intro: 1,
         }
         // Hover selects a section after a brief pause, without tinting the world.
-        let previewKey = null, previewTimer = null, previewChecked = 0
+        let previewTimer = null, previewChecked = 0
         function cancelPreview() {
             if (previewTimer) win.clearTimeout(previewTimer)
             previewTimer = null
-            previewKey = null
         }
-        function previewAt(e, released = false) {
-            if (coarse || !entered || (!released && e.target !== renderer.domElement)) { cancelPreview(); return }
+        const canPreview = () => entered && !state.destroyed && !pointers.size &&
+            (state.mode === "overview" || (!keys.size && Math.abs(sp.speed) < .02 && !["goto", "takeoff", "land"].includes(pilot.mode)))
+        function previewAt(e) {
+            if (coarse || !canPreview() || e.target !== renderer.domElement) { cancelPreview(); return }
             const now = performance.now()
             if (now - previewChecked < 90) return
             previewChecked = now
@@ -1998,13 +2000,15 @@ function boot() {
             ndc.set((e.clientX - rect.left) / rect.width * 2 - 1, -(e.clientY - rect.top) / rect.height * 2 + 1)
             ray.setFromCamera(ndc, camera)
             const target = pickLandmark(THREE, ray.ray, places, R + .1)
-            if (target?.key === previewKey) return
             cancelPreview()
             if (!target) return
-            previewKey = target.key
             previewTimer = win.setTimeout(() => {
                 previewTimer = null
-                if (!state.destroyed && !pointers.size) emit("preview", target.key)
+                if (!canPreview()) return
+                const currentRect = renderer.domElement.getBoundingClientRect()
+                ndc.set((e.clientX - currentRect.left) / currentRect.width * 2 - 1, -(e.clientY - currentRect.top) / currentRect.height * 2 + 1)
+                ray.setFromCamera(ndc, camera)
+                if (pickLandmark(THREE, ray.ray, places, R + .1)?.key === target.key) emit("preview", target.key)
             }, 450)
         }
         root.addEventListener("pointerleave", cancelPreview)
@@ -2056,7 +2060,6 @@ function boot() {
             renderer.domElement.style.cursor = "grab"
             if (!p || pointers.size > 0 || suppressClick) return
             if (dragged > 8) {
-                previewAt(e, true)
                 return
             }
             const r = renderer.domElement.getBoundingClientRect()

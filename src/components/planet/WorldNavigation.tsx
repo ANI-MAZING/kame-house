@@ -4,6 +4,9 @@ import { useEffect, useState } from "react";
 import DragonBall from "./DragonBall";
 import { portfolio, type Destination } from "@/lib/portfolio";
 import { commandPlanet } from "@/lib/planet-events";
+import { sectionFromEngagement } from "@/lib/section-engagement";
+
+const destinationKeys = portfolio.destinations.map(({ key }) => key);
 
 export default function WorldNavigation() {
   const [active, setActive] = useState<Destination | null>("home");
@@ -13,10 +16,9 @@ export default function WorldNavigation() {
     const hash = window.location.hash.slice(1);
     if (portfolio.destinations.some(section => section.key === hash)) setActive(hash as Destination);
     const update = (event: Event) => {
-      const { type, key, night: isNight, intentKey } = (event as CustomEvent).detail || {};
-      if (type === "visit" || type === "arrive" || type === "preview") setActive(key);
-      if (type === "nearby" && key && (!intentKey || intentKey === key)) setActive(key);
-      if (type === "leave" || type === "flight") setActive(null);
+      const detail = (event as CustomEvent).detail || {};
+      const { type, night: isNight } = detail;
+      setActive(current => sectionFromEngagement(current, detail, destinationKeys));
       if (type === "time") setNight(isNight);
     };
     window.addEventListener("planet", update);

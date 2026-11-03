@@ -7,9 +7,11 @@ import WorldNavigation from "./WorldNavigation";
 import SectionPanel from "./SectionPanel";
 import { portfolio, type Destination } from "@/lib/portfolio";
 import { commandPlanet } from "@/lib/planet-events";
+import { sectionFromEngagement } from "@/lib/section-engagement";
 
 const DragonBallGlobe = dynamic(() => import("./DragonBallGlobe"), { ssr: false });
 const destinations = portfolio.destinations.map(({ key, label, building }) => ({ key, label, title: building }));
+const destinationKeys = portfolio.destinations.map(({ key }) => key);
 
 export default function PlanetExperience() {
   const [section, setSection] = useState<Destination | null>(null);
@@ -17,11 +19,7 @@ export default function PlanetExperience() {
   useEffect(() => {
     const update = (event: Event) => {
       const detail = (event as CustomEvent).detail || {};
-      const valid = portfolio.destinations.some(item => item.key === detail.key);
-      if (["visit", "arrive", "preview"].includes(detail.type) && valid) setSection(detail.key);
-      if (detail.type === "nearby" && valid && (!detail.intentKey || detail.intentKey === detail.key)) setSection(detail.key);
-      if (detail.type === "flight" || (detail.type === "mode" && detail.mode === "overview")) setSection(null);
-      if (detail.type === "leave") setSection(current => current === detail.key ? null : current);
+      setSection(current => sectionFromEngagement(current, detail, destinationKeys));
     };
     window.addEventListener("planet", update);
     return () => window.removeEventListener("planet", update);
