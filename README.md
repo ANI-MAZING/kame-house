@@ -64,7 +64,7 @@ A blue Dragon Ball header follows the supplied reference, with the turtle emblem
 - `public/models/kid-goku-nimbus.glb`: Kid Goku and Nimbus, including textures.
 - `public/models/README.md`: original creator, source, and CC BY 4.0 license.
 
-The name and creative-developer label come from the supplied file. Personal project details, work history, skills, journal entries, and contact information have not been invented. Content panels can listen to the scene’s `planet` events (`arrive` and `leave`) and use `detail.key` to select a section.
+The name and creative-developer label come from the supplied file. Section panels use clearly marked sample projects, experience entries, journal notes, and contact links. Replace them in `src/lib/portfolio-content.ts`; the About portrait is a placeholder. No real project outcomes, employers, dates, or personal contact details are claimed. Project and social preview links intentionally point to example.com.
 
 ## Technical notes
 
@@ -95,3 +95,22 @@ Destination picking uses cached model bounds rather than triangle-by-triangle ra
 Interaction regression checks (Node.js 22.18+ for native TypeScript loading): `node --test tests/landmark-interaction.test.mjs`.
 
 The landing prompt uses physical 3D distance to each pad, with a small exit margin to prevent flicker. Flying beneath Dende’s Lookout does not qualify as being near its deck. The prompt hides during landing, while docked, in overview, and when leaving the area. Orbital cloud shells, atmospheric wash, halo/glow sprites, vignette, and film grain have been removed; the sky, cel materials, and subtle ink edges remain.
+
+
+## Section handbook
+
+Each of the seven destinations opens a parchment-style right panel at 34% of the desktop viewport (360–520 px). The scene fits beside it. On smaller screens the panel becomes a readable drawer with its own scroll area. Select a destination, pause over its 3D model, approach it in free flight, or land to open its notes. Close with × or Escape; WASD flight and planet overview also dismiss the panel.
+
+- Home: welcome illustration and linked exploration quests.
+- About: portrait placeholder, one short description, interests, and Projects/Contact shortcuts.
+- Projects: three sample project cards with technology tags and clearly marked placeholder links.
+- Experience: three editable timeline templates, without invented employers or dates.
+- Skills: square icons, All/Web/Cloud/AI filters, and a selected-ability description.
+- Journal: three expandable sample notes.
+- Contact: placeholder email and social links.
+
+`src/components/planet/SectionPanel.tsx` owns the presentation; `src/lib/portfolio-content.ts` holds replaceable copy and cards. `FieldIcon.tsx` supplies the square-icon illustrations. The scene emits `preview` and `nearby` events as well as `visit`/`arrive`, and intent-aware selection prevents passing landmarks from replacing the requested destination.
+
+## Neighborhood scenery
+
+The supplied Dragon Ball Style Home and Nave de Trunks are optimized into `public/models/scenery/` (about 400 KB combined). Eight seeded roadside home placements and one decorative Trunks ship share two loaded model resources. They do not replace the seven portfolio destinations. Geometry and textures are shared across home copies and disposed when the scene unmounts. Original Downloads files remain unchanged. Creator credits and source licenses are listed on `/credits` and in `public/models/scenery/CREDITS.md`.

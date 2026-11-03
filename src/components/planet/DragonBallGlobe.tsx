@@ -10,6 +10,7 @@ import { createNimbusCloud } from "./NimbusCloud"
 import { landmarks, landmarkSource, nominalLandmarkHeight } from "@/lib/landmarks"
 import { loadLandmarkModel } from "./LandmarkModels"
 import { createCelRamp } from "./AnimeStyle"
+import { loadSceneryModel } from "./SceneryModels"
 import { landmarkBounds, pickLandmark, nearbyLandmark } from "./LandmarkInteraction"
 
 const ADDONS = [
@@ -1070,6 +1071,7 @@ function boot() {
             procVeg.push(rocks)
         }
 
+        const sceneryObstacles = []
         // ---------- ochre rock spires and green crowns, inspired by Dragon Ball's wilderness
         {
             const random = rng(931), dir = new THREE.Vector3(), sites = []
@@ -1080,6 +1082,7 @@ function boot() {
                 const h = radiusAt(dir) - R
                 if (h < .6 || h > 2.8 || places.some(p => dir.angleTo(p.dir) < .48) || sites.some(p => dir.angleTo(p) < .35)) continue
                 sites.push(dir.clone())
+                sceneryObstacles.push(dir.clone())
                 const g = anchor(dir.clone(), -.15, random() * Math.PI * 2), pieces = []
                 for (let j = 0; j < 3; j++) {
                     const x = (j - 1) * 1.5, z = random() * 1.4, height = 3 + random() * 4.5, width = .65 + random() * .45
@@ -1090,6 +1093,38 @@ function boot() {
                 }
                 g.add(mesh(merge(pieces), rockMat))
             }
+        }
+
+        // ---------- capsule homes along the routes and a parked Trunks time machine
+        const sceneryHandles = [], housePlacements = [], neighborhood = []
+        const neighborhoodRandom = rng(7804), neighborDir = new THREE.Vector3()
+        for (let tries = 0; tries < 4000 && housePlacements.length < 8; tries++) {
+            const y = neighborhoodRandom() * 1.7 - .85, angle = neighborhoodRandom() * Math.PI * 2, r = Math.sqrt(1 - y * y)
+            neighborDir.set(Math.cos(angle) * r, y, Math.sin(angle) * r)
+            const h = radiusAt(neighborDir) - R
+            if (h < .65 || h > 2.8 || places.some(p => neighborDir.angleTo(p.dir) < .43) ||
+                neighborhood.some(dir => neighborDir.angleTo(dir) < .22) || sceneryObstacles.some(dir => neighborDir.angleTo(dir) < .22)) continue
+            neighborhood.push(neighborDir.clone())
+            housePlacements.push({ anchor: anchor(neighborDir.clone(), .02, neighborhoodRandom() * Math.PI * 2), width: 3.8 + neighborhoodRandom() * 1.1 })
+        }
+        const contactDir = places.find(p => p.key === "contact").dir
+        const machineDir = contactDir.clone().applyAxisAngle(new THREE.Vector3(0, 1, 0), .39).normalize()
+        let sceneryLoaded = 0, sceneryCount = 0
+        const sceneryReady = count => {
+            if (state.destroyed) return
+            sceneryLoaded++
+            sceneryCount += count
+            root.dataset.sceneryCount = String(sceneryCount)
+            root.dataset.scenery = sceneryLoaded === 2 ? "ready" : "loading"
+        }
+        root.dataset.scenery = "loading"
+        for (const [id, placements] of [
+            ["village-home", housePlacements],
+            ["trunks-machine", [{ anchor: anchor(machineDir, 0, 1.1), width: 5.2 }]],
+        ]) {
+            const loader = new D.GLTFLoader().setMeshoptDecoder(D.MeshoptDecoder)
+            sceneryHandles.push(loadSceneryModel({ THREE, loader, id, placements, celRamp,
+                anisotropy: Math.min(4, renderer.capabilities.getMaxAnisotropy()), onReady: sceneryReady }))
         }
 
         // ---------- model kit (CC0 Kenney Nature Kit, baked to one small binary): richer trees, bushes, flowers, rocks, lilies
@@ -1567,10 +1602,11 @@ function boot() {
         let nearby = null
         function updateNearby() {
             const eligible = entered && !state.docked && state.mode === "chase" && pilot.mode !== "land" && !pilot.landing
-            const next = eligible ? nearbyLandmark(ship.position, places.filter(p => p.assetState === "ready"), nearby?.key) : null
+            const next = eligible ? nearbyLandmark(ship.position, places.filter(p => p.assetState === "ready" && (!pilot.key || p.key === pilot.key)), nearby?.key) : null
             if (next !== nearby) {
                 nearby = next
                 root.dataset.nearby = nearby?.key || ""
+                emit("nearby", nearby?.key, { intentKey: pilot.key || null })
                 landPrompt.hidden = !nearby
                 landPrompt.replaceChildren()
                 if (nearby) {
@@ -1823,7 +1859,9 @@ function boot() {
 
         // ---------- navigation
         function setMode(m) {
+            const changed = state.mode !== m
             state.mode = m
+            if (changed) emit("mode", null, { mode: m })
             if (viewBtn)
                 viewBtn.setAttribute(
                     "aria-label",
@@ -1903,6 +1941,7 @@ function boot() {
             sp.landed = false
             pilot = { mode: "manual" }
             if (previous) emit("leave", previous)
+            emit("flight")
             setMode("chase")
             root.focus({ preventScroll: true })
         }
@@ -1943,8 +1982,35 @@ function boot() {
             vy: 0,
             intro: 1,
         }
+        // Hover selects a section after a brief pause, without tinting the world.
+        let previewKey = null, previewTimer = null, previewChecked = 0
+        function cancelPreview() {
+            if (previewTimer) win.clearTimeout(previewTimer)
+            previewTimer = null
+            previewKey = null
+        }
+        function previewAt(e, released = false) {
+            if (coarse || !entered || (!released && e.target !== renderer.domElement)) { cancelPreview(); return }
+            const now = performance.now()
+            if (now - previewChecked < 90) return
+            previewChecked = now
+            const rect = renderer.domElement.getBoundingClientRect()
+            ndc.set((e.clientX - rect.left) / rect.width * 2 - 1, -(e.clientY - rect.top) / rect.height * 2 + 1)
+            ray.setFromCamera(ndc, camera)
+            const target = pickLandmark(THREE, ray.ray, places, R + .1)
+            if (target?.key === previewKey) return
+            cancelPreview()
+            if (!target) return
+            previewKey = target.key
+            previewTimer = win.setTimeout(() => {
+                previewTimer = null
+                if (!state.destroyed && !pointers.size) emit("preview", target.key)
+            }, 450)
+        }
+        root.addEventListener("pointerleave", cancelPreview)
         const onDown = (e) => {
             if (!o.interactive) return
+            cancelPreview()
             root.focus({ preventScroll: true })
             pointers.set(e.pointerId, { x: e.clientX, y: e.clientY })
             if (pointers.size === 1) suppressClick = false
@@ -1961,7 +2027,7 @@ function boot() {
         }
         const onMove = (e) => {
             const p = pointers.get(e.pointerId)
-            if (!p) return
+            if (!p) { previewAt(e); return }
             const dx = e.clientX - p.x,
                 dy = e.clientY - p.y
             p.x = e.clientX
@@ -1990,6 +2056,7 @@ function boot() {
             renderer.domElement.style.cursor = "grab"
             if (!p || pointers.size > 0 || suppressClick) return
             if (dragged > 8) {
+                previewAt(e, true)
                 return
             }
             const r = renderer.domElement.getBoundingClientRect()
@@ -2050,7 +2117,8 @@ function boot() {
                 typing(e.target)
             )
                 return
-            if (e.code === "Enter" && !e.repeat && nearby &&
+            const sceneFocus = !e.target || root.contains(e.target) || e.target === doc.body || e.target === doc.documentElement
+            if (sceneFocus && e.code === "Enter" && !e.repeat && nearby &&
                 (!e.target?.closest?.("button,a") || e.target === landPrompt)) {
                 e.preventDefault()
                 landNearby()
@@ -2062,7 +2130,7 @@ function boot() {
                 ctrlEl?.querySelector('[aria-expanded]')?.setAttribute("aria-expanded", "false")
                 return
             }
-            if (e.target && !root.contains(e.target) && e.target !== doc.body && e.target !== doc.documentElement) return
+            if (!sceneFocus) return
             if (
                 [
                     "KeyW",
@@ -2087,7 +2155,7 @@ function boot() {
             }
         }
         const onKeyUp = (e) => keys.delete(e.code)
-        const onBlur = () => { keys.clear(); pointers.clear() }
+        const onBlur = () => { keys.clear(); pointers.clear(); cancelPreview() }
         win.addEventListener("blur", onBlur)
         root.addEventListener("pointerdown", onDown)
         root.addEventListener("pointermove", onMove)
@@ -2941,6 +3009,7 @@ function boot() {
             }),
             destroy() {
                 state.destroyed = true
+                cancelPreview()
                 if (win.__planet) {
                     win.__planet.ready = false
                     win.__planet.progress = 0
@@ -2962,6 +3031,7 @@ function boot() {
                     riderModel = null
                 }
                 landmarkHandles.forEach((handle) => handle.dispose())
+                sceneryHandles.forEach(handle => handle.dispose())
                 nimbus.group.removeFromParent()
                 disposeRider(nimbus.group)
                 scene.traverse((m) => {

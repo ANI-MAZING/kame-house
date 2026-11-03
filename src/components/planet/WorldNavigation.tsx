@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import DragonBall from "./DragonBall";
 import { portfolio, type Destination } from "@/lib/portfolio";
+import { commandPlanet } from "@/lib/planet-events";
 
 export default function WorldNavigation() {
   const [active, setActive] = useState<Destination | null>("home");
@@ -12,9 +13,10 @@ export default function WorldNavigation() {
     const hash = window.location.hash.slice(1);
     if (portfolio.destinations.some(section => section.key === hash)) setActive(hash as Destination);
     const update = (event: Event) => {
-      const { type, key, night: isNight } = (event as CustomEvent).detail || {};
-      if (type === "visit" || type === "arrive") setActive(key);
-      if (type === "leave") setActive(null);
+      const { type, key, night: isNight, intentKey } = (event as CustomEvent).detail || {};
+      if (type === "visit" || type === "arrive" || type === "preview") setActive(key);
+      if (type === "nearby" && key && (!intentKey || intentKey === key)) setActive(key);
+      if (type === "leave" || type === "flight") setActive(null);
       if (type === "time") setNight(isNight);
     };
     window.addEventListener("planet", update);
@@ -22,7 +24,7 @@ export default function WorldNavigation() {
   }, []);
 
   function navigate(key: Destination) {
-    window.dispatchEvent(new CustomEvent("planet:command", { detail: { type: "visit", key } }));
+    commandPlanet({ type: "visit", key });
   }
 
   return <header className={`world-header${night ? " is-night" : ""}`}>
@@ -42,7 +44,7 @@ export default function WorldNavigation() {
     </nav>
     <div className="world-contact">
       <span className="header-dragon-ball"><DragonBall stars={4} /></span>
-      <button onClick={() => navigate("contact")}>Talk to me <span aria-hidden="true">↗</span></button>
+      <button onClick={() => navigate("contact")}>Talk to me</button>
     </div>
   </header>;
 }

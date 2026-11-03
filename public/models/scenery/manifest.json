@@ -1,0 +1,52 @@
+[
+  {
+    "id": "village-home",
+    "source": "dragon_ball_style_home.glb",
+    "originalBytes": 492588,
+    "bytes": 104228,
+    "bounds": {
+      "min": [
+        -4.34828329,
+        -0.0265092775,
+        -4.34828234
+      ],
+      "max": [
+        4.348283662526,
+        3.29913266583,
+        4.348284612526
+      ]
+    },
+    "triangles": 2578,
+    "credit": {
+      "author": "dimoni (https://sketchfab.com/dimoni)",
+      "license": "CC-BY-NC-SA-4.0 (http://creativecommons.org/licenses/by-nc-sa/4.0/)",
+      "source": "https://sketchfab.com/3d-models/dragon-ball-style-home-1d2648ae69a843a09ec48d9ef8f4540d",
+      "title": "Dragon Ball Style Home"
+    }
+  },
+  {
+    "id": "trunks-machine",
+    "source": "nave_de_trunks.glb",
+    "originalBytes": 2967348,
+    "bytes": 295348,
+    "bounds": {
+      "min": [
+        -4.74782705,
+        -0.516638577,
+        -10.404233
+      ],
+      "max": [
+        4.36026181936,
+        12.48462412168,
+        9.947351826339998
+      ]
+    },
+    "triangles": 33240,
+    "credit": {
+      "author": "hugocantito (https://sketchfab.com/hugocantito)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/nave-de-trunks-efaa1a16bdb7404b9b1471bfc078a4f7",
+      "title": "Nave de Trunks"
+    }
+  }
+]
