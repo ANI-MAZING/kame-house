@@ -114,3 +114,13 @@ Each destination opens a floating parchment card at about 32% of the desktop vie
 ## Neighborhood scenery
 
 The supplied Dragon Ball Style Home and Nave de Trunks are optimized into `public/models/scenery/` (about 400 KB combined). Eight seeded roadside home placements and one decorative Trunks ship share two loaded model resources. They do not replace the seven portfolio destinations. Geometry and textures are shared across home copies and disposed when the scene unmounts. Original Downloads files remain unchanged. Creator credits and source licenses are listed on `/credits` and in `public/models/scenery/CREDITS.md`.
+
+## Talk to Nimbus
+
+Open the cloud button or press `/` outside a text field. Type a request, or focus the field and dictate with the installed Wispr Flow app, then submit with Enter or Go. This is a dictation-compatible text interface; it does not record audio or require a Wispr API key.
+
+- “Give me a summary about Aniruddha” displays a short resume-backed biography with profile and project shortcuts.
+- “Show projects,” “Open skills,” and other destination names open the corresponding section. Landing remains a separate scene action.
+- “Night mode,” “Day mode,” and “Show the whole planet” control the scene.
+
+Escape closes the console first. Navigation returns keyboard focus to the globe so flight controls keep working. Unrecognized, negated, and ambiguous requests show correction guidance. The deterministic parser lives in `src/lib/nimbus-commands.ts`; the editable biography lives in `src/lib/portfolio-content.ts`. Regression checks cover dictation punctuation, name variations, landmark aliases, and ambiguous commands.
