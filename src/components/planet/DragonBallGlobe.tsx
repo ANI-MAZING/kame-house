@@ -2,7 +2,7 @@
 "use client"
 
 /* Dragon Ball — Earth Portfolio: a procedural Three.js world for Next.js.
-   Fly the Capsule Corp pod with W A S D, or click a building to land on its pad.
+   Fly Kid Goku on Nimbus with W A S D, or click a building to land on its pad.
    Events: window "planet" {type,key}; commands: window "planet:command" {type:"visit",key} | {type:"close"} */
 import { useEffect, useRef, useState } from "react"
 import { KIT } from "./PlanetKit.tsx"
@@ -15,6 +15,7 @@ const ADDONS = [
     "postprocessing/OutputPass",
     "geometries/RoundedBoxGeometry",
     "utils/BufferGeometryUtils",
+    "loaders/GLTFLoader",
 ]
 let THREE = null
 let DEPS = null
@@ -63,7 +64,8 @@ const loadThree = () =>
             import("three/examples/jsm/postprocessing/OutputPass.js").then(tick).catch(() => ({})),
             import("three/examples/jsm/geometries/RoundedBoxGeometry.js").then(tick).catch(() => ({})),
             import("three/examples/jsm/utils/BufferGeometryUtils.js").then(tick).catch(() => ({})),
-        ]).then(([t, ec, rp, ub, sh, op, rb, bu]) => {
+            import("three/examples/jsm/loaders/GLTFLoader.js").then(tick),
+        ]).then(([t, ec, rp, ub, sh, op, rb, bu, gltf]) => {
             THREE = t
             DEPS = {
                 EffectComposer: ec.EffectComposer,
@@ -73,6 +75,7 @@ const loadThree = () =>
                 OutputPass: op.OutputPass,
                 RoundedBoxGeometry: rb.RoundedBoxGeometry,
                 mergeGeometries: bu.mergeGeometries,
+                GLTFLoader: gltf.GLTFLoader,
             }
         }))
 // start fetching three.js as soon as this module is evaluated (during hydration), not after mount
@@ -85,7 +88,7 @@ if (typeof window !== "undefined") {
 function boot() {
     const DEPS_DEFAULT = null
 
-    /* Tiny Planet — a Dragon Ball-inspired world you fly a Capsule Corp pod around.
+    /* Tiny Planet — a Dragon Ball-inspired world you explore with Goku on Nimbus.
    createTinyPlanet(container, options, deps) -> { destroy, command, info }
    Events:   window "planet" {type: loaded|start|visit|arrive|leave|time|sound|quality, key}
    Commands: window "planet:command" {type:"visit",key} | {type:"close"} | {type:"night",on} | {type:"sound",on} | {type:"enter",sound}
@@ -297,7 +300,7 @@ function boot() {
         root.setAttribute("role", "application")
         root.setAttribute(
             "aria-label",
-            "Dragon Ball portfolio world. Visit seven landmarks or fly the Capsule Corp pod with W A S D."
+            "Dragon Ball portfolio world. Visit seven landmarks or fly Kid Goku on Nimbus with W A S D."
         )
         container.appendChild(root)
         const hiQ = o.quality === "high" || (o.quality === "auto" && !coarse)
@@ -1694,51 +1697,103 @@ function boot() {
             birds.push(m)
         }
 
-        // ---------- Capsule Corp pod: round hull, blue cockpit, landing struts
+        // ---------- Kid Goku riding Nimbus (self-contained, textured GLB)
         const ship = new THREE.Group()
         scene.add(ship)
         const shipBody = new THREE.Group()
         ship.add(shipBody)
-        const hullMat = new THREE.MeshPhysicalMaterial({ color: C("#f4f5eb"), roughness: .35, metalness: .05, clearcoat: .8 })
-        const canopyMat = new THREE.MeshPhysicalMaterial({ color: C("#1a74b8"), roughness: .13, metalness: .2, clearcoat: 1, emissive: C("#155f96"), emissiveIntensity: .25 })
-        const thrMat = new THREE.MeshStandardMaterial({ color: C("#d8f4ff"), emissive: C("#30b9ff"), emissiveIntensity: 2.4 })
-        const navLights = []
-        let legs = new THREE.Group()
-        {
-            const hull = mesh(new THREE.SphereGeometry(1, 32, 20), hullMat)
-            hull.scale.set(1.45, 1.05, 1.55); shipBody.add(hull)
-            const ring = mesh(new THREE.TorusGeometry(1.42, .11, 10, 40), theme.navy)
-            ring.rotation.x = Math.PI / 2; shipBody.add(ring)
-            const cockpit = mesh(new THREE.SphereGeometry(1, 24, 16), canopyMat, 0, .15, 1.04)
-            cockpit.scale.set(1.02, .76, .69); shipBody.add(cockpit)
-            const windowRim = mesh(new THREE.TorusGeometry(.9, .09, 10, 32), theme.gold, 0, .15, 1.43)
-            windowRim.scale.y = .82; shipBody.add(windowRim)
-            sign(shipBody, "CAPSULE", 1.35, .25, 0, .82, 1.08, "#17394d", "#f4f5eb")
-            sign(shipBody, "01", .5, .3, 0, -.62, 1.3, "#17394d", "#f4f5eb")
-            for (const side of [-1, 1]) {
-                const engine = mesh(new THREE.CylinderGeometry(.3, .37, 1.15, 18), theme.blue, side * 1.15, -.35, -.8)
-                engine.rotation.x = Math.PI / 2; shipBody.add(engine)
-                const exhaust = mesh(new THREE.CircleGeometry(.29, 18), thrMat, side * 1.15, -.35, -1.4, false)
-                exhaust.rotation.y = Math.PI; shipBody.add(exhaust)
-                glow(shipBody, side * 1.15, -.35, -1.55, 1.25, "#5bcaff", true)
-                const light = mesh(new THREE.SphereGeometry(.07, 10, 6), new THREE.MeshStandardMaterial({ color: C("#ffb23c"), emissive: C("#ff9400"), emissiveIntensity: 2 }), side * 1.4, .1, -.2, false)
-                shipBody.add(light); navLights.push(light)
-            }
-            shipBody.add(legs)
-            for (const [x, z] of [[-.95, .65], [.95, .65], [0, -1]]) {
-                legs.add(cyl(.05, .07, .6, theme.navy, x, -.65, z, 8))
-                legs.add(cyl(.18, .21, .08, theme.navy, x, -.98, z, 12))
-            }
-            legs.scale.y = .01
-            shipBody.scale.setScalar(.88)
+        let riderReady = false, riderFrames = 0, riderModel = null, riderError = null
+        root.dataset.rider = "loading"
+
+        // A small Nimbus holds the place while the authored model downloads.
+        const fallbackCloud = new THREE.Group()
+        const cloudMaterial = new THREE.MeshStandardMaterial({ color: C("#ffd45b"), roughness: 1 })
+        for (const [x, y, z, size] of [[0, -.2, 0, .7], [-.5, -.2, .1, .5], [.5, -.25, .1, .5], [0, -.2, -.7, .5], [0, -.15, .65, .5]]) {
+            const puff = mesh(new THREE.SphereGeometry(size, 12, 8), cloudMaterial, x, y, z)
+            puff.scale.y = .6
+            fallbackCloud.add(puff)
         }
+        shipBody.add(fallbackCloud)
+
+        function disposeRider(model) {
+            const geometries = new Set(), materials = new Set(), textures = new Set()
+            model.traverse((part) => {
+                if (part.geometry) geometries.add(part.geometry)
+                if (part.material) (Array.isArray(part.material) ? part.material : [part.material]).forEach((mat) => materials.add(mat))
+            })
+            materials.forEach((mat) => Object.values(mat).forEach((value) => {
+                if (value && value.isTexture) textures.add(value)
+            }))
+            geometries.forEach((geometry) => geometry.dispose())
+            materials.forEach((material) => material.dispose())
+            textures.forEach((texture) => {
+                texture.dispose()
+                const bitmap = texture.source && texture.source.data
+                if (bitmap && typeof bitmap.close === "function") bitmap.close()
+            })
+        }
+        function riderFailed() {
+            if (state.destroyed) return
+            riderReady = true // keep the world accessible, with a visible retry action
+            root.dataset.rider = "error"
+            riderError = doc.createElement("div")
+            riderError.className = "rider-retry"
+            riderError.setAttribute("role", "alert")
+            const message = doc.createElement("span")
+            message.textContent = "Goku couldn’t arrive."
+            const retry = doc.createElement("button")
+            retry.type = "button"
+            retry.textContent = "Try again"
+            retry.onclick = loadRider
+            riderError.append(message, retry)
+            root.appendChild(riderError)
+        }
+        function loadRider() {
+            if (state.destroyed) return
+            riderError?.remove()
+            riderError = null
+            riderReady = false
+            riderFrames = 0
+            root.dataset.rider = "loading"
+            new D.GLTFLoader().load("/models/kid-goku-nimbus.glb", (gltf) => {
+                const model = gltf.scene
+                if (state.destroyed) { disposeRider(model); return }
+                // Keep the GLB's authored axis conversion and painted, unlit textures.
+                model.updateMatrixWorld(true)
+                const bounds = new THREE.Box3().setFromObject(model)
+                const size = bounds.getSize(new THREE.Vector3())
+                const center = bounds.getCenter(new THREE.Vector3())
+                if (!Number.isFinite(size.y) || size.y <= 0) { disposeRider(model); riderFailed(); return }
+                const scale = 3.15 / size.y
+                model.scale.setScalar(scale)
+                model.position.set(-center.x * scale, -.7 - bounds.min.y * scale, -center.z * scale)
+                model.traverse((part) => {
+                    if (!part.isMesh) return
+                    part.castShadow = true
+                    part.receiveShadow = true
+                    const materials = Array.isArray(part.material) ? part.material : [part.material]
+                    materials.forEach((material) => {
+                        material.toneMapped = false
+                        if (material.map) material.map.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy())
+                    })
+                })
+                fallbackCloud.removeFromParent()
+                disposeRider(fallbackCloud)
+                riderModel = model
+                shipBody.add(model)
+                riderReady = true
+                root.dataset.rider = "goku-nimbus"
+                emit("progress", null, { p: .92 })
+            }, undefined, riderFailed)
+        }
+        loadRider()
 
         const trail = []
         for (let i = 0; i < 14; i++) {
             const s = new THREE.Sprite(
                 new THREE.SpriteMaterial({
                     map: glowTex,
-                    color: C("#bff3e4"),
+                    color: C("#ffcf55"),
                     transparent: true,
                     depthWrite: false,
                     blending: THREE.AdditiveBlending,
@@ -1768,7 +1823,6 @@ function boot() {
             alt: R + 6,
             roll: 0,
             pitch: 0,
-            legs: 0,
             landed: false,
         }
         sp.h = tangentTo(sp.u, new THREE.Vector3(0, 0, 1))
@@ -1867,7 +1921,7 @@ function boot() {
             helpEl = doc.createElement("div")
             helpEl.className = "tp-help"
             helpEl.innerHTML = [
-                ["W A S D", "Fly the capsule"],
+                ["W A S D", "Fly Nimbus"],
                 ["Shift", "Faster"],
                 ["Click", "Fly to a spot or a building"],
                 ["Drag", "Look around"],
@@ -1957,7 +2011,7 @@ function boot() {
                 os.start()
             })
             const eng = ctx.createOscillator()
-            eng.type = "sawtooth"
+            eng.type = "triangle"
             eng.frequency.value = 70
             const ef = ctx.createBiquadFilter()
             ef.type = "lowpass"
@@ -2441,7 +2495,6 @@ function boot() {
             mats.lamp.emissiveIntensity = lerp(0.2, 2.2, t)
             mats.padLight.emissiveIntensity = lerp(0.6, 2.2, t)
             mats.pool.emissiveIntensity = lerp(0.15, 1.2, t)
-            canopyMat.emissiveIntensity = lerp(0.12, 0.6, t)
             puffMat.color.copy(tmpC.copy(C("#ffffff")).lerp(C("#6a7096"), t))
             puffMat.emissive.copy(tmpC.copy(C("#d8cfe8")).lerp(C("#1a1f38"), t))
             glows.forEach((s) => {
@@ -2499,7 +2552,6 @@ function boot() {
                 sp.h = tangentTo(sp.u, sp.h)
             } else if (pilot.mode === "takeoff") {
                 pilot.t += dt
-                sp.legs = damp(sp.legs, 0, 5, dt)
                 targetAlt += 0.8
                 if (pilot.t > (reduced ? 0.05 : 0.9)) {
                     sp.landed = false
@@ -2564,7 +2616,6 @@ function boot() {
                     p.padWorld.length() + 0.95,
                     e
                 )
-                sp.legs = damp(sp.legs, 1, 4, dt)
                 if (pilot.t >= 1 && sp.u.angleTo(p.padDir) < 0.01) {
                     pilot = { mode: "landed", key: p.key }
                     sp.landed = true
@@ -2577,7 +2628,6 @@ function boot() {
             } else if (pilot.mode === "landed") {
                 const p = places.find((x) => x.key === pilot.key)
                 targetAlt = p.padWorld.length() + 0.95
-                sp.legs = damp(sp.legs, 1, 4, dt)
             }
             // never fly through a building: climb over it unless we're landing on its pad
             if (pilot.mode !== "land" && pilot.mode !== "landed")
@@ -2608,8 +2658,7 @@ function boot() {
                       : 0.55,
                 dt
             )
-            const bob =
-                sp.landed || reduced ? 0 : Math.sin(uTime.value * 1.6) * 0.12
+            const bob = reduced ? 0 : Math.sin(uTime.value * 1.6) * (sp.landed ? .05 : .12)
             ship.position.copy(sp.u).multiplyScalar(sp.alt + bob)
             basis.makeBasis(
                 tmpV.crossVectors(sp.u, sp.h).normalize(),
@@ -2630,9 +2679,6 @@ function boot() {
                 dt
             )
             shipBody.rotation.set(sp.pitch, 0, sp.roll)
-            legs.scale.y = Math.max(0.01, sp.legs)
-            thrMat.emissiveIntensity =
-                1.6 + Math.abs(sp.speed) * 9 - (sp.landed ? 1 : 0)
             trailAcc += dt * Math.abs(sp.speed) * 60
             while (trailAcc > 1 && !sp.landed) {
                 trailAcc -= 1
@@ -2640,7 +2686,7 @@ function boot() {
                 tr.life = 1
                 tr.s.visible = true
                 shipBody.localToWorld(
-                    tr.s.position.set((trailI % 2 ? 1 : -1) * 1.15, -0.35, -1.5)
+                    tr.s.position.set(0, -.25, -1.5)
                 )
             }
             trail.forEach((t) => {
@@ -3072,10 +3118,6 @@ function boot() {
                 )
                 b.g.quaternion.setFromRotationMatrix(basis)
             })
-            navLights.forEach((l, i) => {
-                l.material.emissiveIntensity =
-                    Math.sin(uTime.value * 3.2 + i * 1.7) > 0.6 ? 4 : 0.6
-            })
             places.forEach((p) => {
                 const u = p.group.userData
                 if (u.dome && !reduced) u.dome.rotation.y += dt * 0.08
@@ -3098,10 +3140,11 @@ function boot() {
             }
             if (composer) composer.render(dt)
             else renderer.render(scene, camera)
+            if (riderReady) riderFrames++
             if (gate && !readySent) {
                 readyFrames++
                 if (readyFrames === 2) emit("progress", null, { p: 0.8 })
-                if (readyFrames >= 8 && (kitDone || uTime.value > 4)) {
+                if (readyFrames >= 8 && riderFrames >= 2 && (kitDone || uTime.value > 4)) {
                     readySent = true
                     win.__planet.ready = true
                     emit("progress", null, { p: 1 })
@@ -3110,7 +3153,7 @@ function boot() {
             }
             if (gate && !entered) {
                 /* waiting behind the loader */
-            } else if (loaded < 1) {
+            } else if (loaded < 1 && riderReady) {
                 loaded = Math.min(1, loaded + dt * (seen ? 4 : 1.1))
                 loadBar.style.width = Math.round(loaded * 100) + "%"
                 loadIn.setAttribute(
@@ -3207,7 +3250,6 @@ function boot() {
             quickLand(p)
             pilot = { mode: "landed", key: h0 }
             sp.landed = true
-            sp.legs = 1
             sp.alt = p.padWorld.length() + 0.95
             state.docked = h0
             state.started = true
@@ -3274,6 +3316,7 @@ function boot() {
                 post: !!composer,
                 mode: state.mode,
                 pilot: pilot.mode,
+                rider: root.dataset.rider,
             }),
             destroy() {
                 state.destroyed = true
@@ -3291,6 +3334,11 @@ function boot() {
                 win.removeEventListener(EVT, onHash)
                 win.removeEventListener("popstate", onPop)
                 if (audio && audio.ctx.state !== "closed") void audio.ctx.close().catch(() => {})
+                if (riderModel) {
+                    riderModel.removeFromParent()
+                    disposeRider(riderModel)
+                    riderModel = null
+                }
                 scene.traverse((m) => {
                     if (m.geometry) m.geometry.dispose()
                     if (m.material)

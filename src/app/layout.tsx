@@ -6,7 +6,7 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: `${portfolio.name} — Earth Portfolio`,
   description:
-    "A little world. A big adventure. Explore Aniruddha Gharat’s Dragon Ball inspired portfolio in a Capsule Corp pod.",
+    "A little world. A big adventure. Explore Aniruddha Gharat’s Dragon Ball inspired portfolio with Kid Goku riding Nimbus.",
 };
 
 export const viewport: Viewport = {

@@ -68,7 +68,8 @@ export default function PlanetExperience() {
           : <span className="signal-count">{visited.length}<span>/07</span></span>}
       </aside>
       <footer className="world-footer">
-        <span><i /> PLANET EARTH <span className="footer-divider">/</span> CAPSULE CORP. FLIGHT SYSTEM</span>
+        <span><i /> PLANET EARTH <span className="footer-divider">/</span> NIMBUS FLIGHT SYSTEM</span>
+        <span className="model-credit"><a href="https://sketchfab.com/3d-models/son-goku-and-kintoun-nimbus-0e05229282e644ab978d7d9c09ab4ec2" target="_blank" rel="noreferrer">Goku &amp; Nimbus: Antouss</a><a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a></span>
         <span className="desktop-hint">WASD TO FLY <span className="footer-divider">·</span> DRAG TO ORBIT <span className="footer-divider">·</span> SCROLL TO ZOOM</span>
         <span className="touch-hint">TAP A LANDMARK TO EXPLORE</span>
       </footer>

@@ -1,6 +1,6 @@
 # Kame House — Earth Portfolio
 
-A Dragon Ball inspired 3D portfolio built with Next.js, React, and Three.js. Fly a Capsule Corp pod around a small procedural Earth, visit seven landmarks, and switch between daylight and night.
+A Dragon Ball inspired 3D portfolio built with Next.js, React, and Three.js. Fly Kid Goku on Nimbus around a small procedural Earth, visit seven landmarks, and switch between daylight and night.
 
 This version lives on `feat/dragon-ball-portfolio`. The original planet portfolio remains on `main`.
 
@@ -33,11 +33,11 @@ npm start -- --port 3001
 | Journal | Mountain Village — small blue-roofed houses among the rocks |
 | Contact | World Tournament — tiled arena and traditional entrance gate |
 
-The supplied `DragonBall_Portfolio_Globe.tsx` is the base for `src/components/planet/DragonBallGlobe.tsx`. The architecture and round pod have been rebuilt with procedural Three.js geometry. All models, signs, and Dragon Ball icons render locally; no external model service is required.
+The supplied `DragonBall_Portfolio_Globe.tsx` is the base for `src/components/planet/DragonBallGlobe.tsx`. The architecture, signs, and Dragon Ball icons use procedural geometry. Kid Goku and Nimbus use the supplied 416 KB GLB with embedded textures, loaded locally through GLTFLoader. The authored model replaces the procedural capsule. No external model service is required.
 
 ## Controls
 
-- WASD or arrow keys: fly the pod. Shift: faster.
+- WASD or arrow keys: fly Nimbus. Shift: faster.
 - Click/tap a landmark, its label, or a destination button: fly there and land.
 - Click the same destination again during flight: land immediately.
 - Drag: orbit the planet or look around while flying.
@@ -56,6 +56,8 @@ The radar counts the unique landmarks visited during the current page session. I
 - `src/components/planet/PlanetLoader.tsx`: wireframe intro and loading progress.
 - `src/components/planet/DragonBall.tsx`: one-through-seven star icons.
 - `src/app/globals.css`: theme and responsive layout.
+- `public/models/kid-goku-nimbus.glb`: Kid Goku and Nimbus, including textures.
+- `public/models/README.md`: original creator, source, and CC BY 4.0 license.
 
 The name and creative-developer label come from the supplied file. Personal project details, work history, skills, journal entries, and contact information have not been invented. Content panels can listen to the scene’s `planet` events (`arrive` and `leave`) and use `detail.key` to select a section.
 
@@ -68,3 +70,9 @@ The name and creative-developer label come from the supplied file. Personal proj
 - The imported scene and loader retain `@ts-nocheck`; the surrounding application uses strict TypeScript.
 - Audio resume cancellation is handled during React development remounts.
 - Daylight is the initial art direction; the night toggle remains available.
+
+## Kid Goku and Nimbus
+
+“Son Goku and Kintoun Nimbus” by [Antouss](https://sketchfab.com/antouss), [source model](https://sketchfab.com/3d-models/son-goku-and-kintoun-nimbus-0e05229282e644ab978d7d9c09ab4ec2), is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The website also displays attribution in the footer. The original GLB binary is preserved; runtime transforms normalize it to the flight controller. The original unlit painted textures are retained.
+
+The loader waits for the character and textures before entry. The rider leans and bobs with flight, trails golden Nimbus wisps, and hovers over landing pads. A small cloud fallback and retry action keep the world usable if loading fails. Asset cleanup handles asynchronous loads that finish after a development remount or unmount.
