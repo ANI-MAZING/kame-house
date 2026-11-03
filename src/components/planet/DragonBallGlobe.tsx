@@ -9,6 +9,7 @@ import { KIT } from "./PlanetKit.tsx"
 import { createNimbusCloud } from "./NimbusCloud"
 import { landmarks, landmarkSource, nominalLandmarkHeight } from "@/lib/landmarks"
 import { loadLandmarkModel } from "./LandmarkModels"
+import { createCelRamp } from "./AnimeStyle"
 
 const ADDONS = [
     "postprocessing/EffectComposer",
@@ -129,6 +130,8 @@ function boot() {
         loaderMark: true,
     }
     const R = 30 // planet radius
+    const RIDER_SCALE = .44 // uniform scale: child-sized beside landmark doors
+    const LANDING_HOVER = .7 * RIDER_SCALE + .23
     const HOVER = 2.3 // ship height above ground
 
     const clamp = (v, a, b) => Math.max(a, Math.min(b, v))
@@ -218,16 +221,16 @@ function boot() {
     const C = (h) => new THREE.Color(h)
     const PAL = {
         day: {
-            top: C("#8dc7f2"),
-            mid: C("#d5efff"),
-            bottom: C("#fff7df"),
-            halo: C("#ffe2cf"),
-            sun: C("#fff0db"),
-            sunI: 3.1,
-            hemiSky: C("#fff5ec"),
-            hemiGround: C("#b7aacb"),
-            hemiI: 1.05,
-            stars: 0.12,
+            top: C("#1252c7"),
+            mid: C("#2b8fe7"),
+            bottom: C("#459fe8"),
+            halo: C("#b7e8ff"),
+            sun: C("#fff2cb"),
+            sunI: 1.7,
+            hemiSky: C("#c6e8ff"),
+            hemiGround: C("#689246"),
+            hemiI: .65,
+            stars: 0,
             bloom: 0.22,
         },
         night: {
@@ -325,6 +328,8 @@ function boot() {
             "position:absolute;inset:0;width:100%;height:100%;display:block"
         root.appendChild(renderer.domElement)
         const scene = new THREE.Scene()
+        scene.fog = new THREE.FogExp2(C("#8fd8f4"), .0035)
+        const celRamp = createCelRamp(THREE)
         const camera = new THREE.PerspectiveCamera(38, 1, 0.5, 3000)
         const uTime = { value: 0 }
 
@@ -345,7 +350,7 @@ function boot() {
                 fragmentShader: `uniform vec3 uTop,uMid,uBot; varying vec3 vD;
           float h(vec3 p){ p=fract(p*.3183099+.1); p*=17.; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); }
           void main(){ float y=vD.y; vec3 c = y>0. ? mix(uMid,uTop,smoothstep(0.,.8,y)) : mix(uMid,uBot,smoothstep(0.,-.7,y));
-            c+=(h(floor(vD*180.))-.5)*.01; gl_FragColor=vec4(c,1.);
+            gl_FragColor=vec4(c,1.);
             #include <tonemapping_fragment>
             #include <colorspace_fragment>
           }`,
@@ -425,7 +430,7 @@ function boot() {
         sun.shadow.mapSize.set(hiQ ? 2048 : 1024, hiQ ? 2048 : 1024)
         sun.shadow.bias = -0.0004
         sun.shadow.normalBias = 0.03
-        sun.shadow.radius = 3
+        sun.shadow.radius = 1.5
         scene.add(sun)
         scene.add(sun.target)
         const rim = new THREE.DirectionalLight(C("#c9d8ff"), 0.5)
@@ -569,14 +574,14 @@ function boot() {
             const pal = {
                 seabed: C("#cfc29e"),
                 foam: C("#f1f3ea"),
-                sand: C("#ead9b4"),
-                grassA: C("#96c876"),
-                grassB: C("#76b864"),
-                field1: C("#c3d897"),
-                field2: C("#a5cb78"),
-                forest: C("#428653"),
-                rock: C("#ab9f95"),
-                rock2: C("#8f8580"),
+                sand: C("#f8dd9a"),
+                grassA: C("#65b94f"),
+                grassB: C("#3c9c4d"),
+                field1: C("#98c958"),
+                field2: C("#71b34e"),
+                forest: C("#25764a"),
+                rock: C("#bc926a"),
+                rock2: C("#8e765f"),
                 snow: C("#f7f4ef"),
             }
             const a = new THREE.Vector3(),
@@ -626,10 +631,9 @@ function boot() {
             g.setAttribute("color", new THREE.BufferAttribute(col, 3))
             landMesh = new THREE.Mesh(
                 g,
-                new THREE.MeshStandardMaterial({
+                new THREE.MeshToonMaterial({
                     vertexColors: true,
-                    flatShading: true,
-                    roughness: 0.92,
+                    gradientMap: celRamp,
                 })
             )
             landMesh.castShadow = true
@@ -638,15 +642,15 @@ function boot() {
         }
         // water: gentle swell, two-tone ripples
         const seaU = {
-            uDeep: { value: C("#2f8e96") },
-            uShallow: { value: C("#6fc7c0") },
+            uDeep: { value: C("#087dd0") },
+            uShallow: { value: C("#40d2e3") },
         }
         const seaMat = new THREE.MeshStandardMaterial({
-            color: C("#5ab3b0"),
-            roughness: 0.22,
+            color: C("#24b8d2"),
+            roughness: 0.30,
             metalness: 0.05,
             transparent: true,
-            opacity: 0.94,
+            opacity: 0.98,
         })
         seaMat.onBeforeCompile = (sh) => {
             sh.uniforms.uTime = uTime
@@ -735,10 +739,9 @@ function boot() {
         }
 
         // instanced vegetation with a gentle wind sway
-        const vcMat = new THREE.MeshStandardMaterial({
+        const vcMat = new THREE.MeshToonMaterial({
             vertexColors: true,
-            roughness: 0.85,
-            flatShading: true,
+            gradientMap: celRamp,
         })
         vcMat.onBeforeCompile = (sh) => {
             sh.uniforms.uTime = uTime
@@ -893,7 +896,7 @@ function boot() {
             p.group = g
             placeGroups.push(g)
             const pad = new THREE.Group()
-            pad.scale.setScalar(.7)
+            pad.scale.setScalar(.5)
             p.pad = pad
             pad.position.set(spec.pad[0], spec.pad[2], spec.pad[1])
             if (spec.foundation !== "floating") {
@@ -932,7 +935,7 @@ function boot() {
             updatePad(p)
             const loader = new D.GLTFLoader().setMeshoptDecoder(D.MeshoptDecoder)
             landmarkHandles.push(loadLandmarkModel({
-                THREE, loader, spec, parent: g,
+                THREE, loader, spec, parent: g, celRamp,
                 anisotropy: Math.min(4, renderer.capabilities.getMaxAnisotropy()),
                 onReady(model, height) {
                     if (state.destroyed) return
@@ -945,7 +948,7 @@ function boot() {
                     updatePad(p)
                     if (state.docked === p.key) {
                         sp.u.copy(p.padDir)
-                        sp.alt = p.padWorld.length() + .95
+                        sp.alt = p.padWorld.length() + LANDING_HOVER
                     }
                     markLandmark(p, true)
                 },
@@ -1610,7 +1613,7 @@ function boot() {
         const ship = new THREE.Group()
         scene.add(ship)
         const shipBody = new THREE.Group()
-        shipBody.scale.setScalar(.72)
+        shipBody.scale.setScalar(RIDER_SCALE)
         ship.add(shipBody)
         let riderReady = false, riderFrames = 0, riderModel = null, riderError = null
         root.dataset.rider = "loading"
@@ -1787,10 +1790,14 @@ function boot() {
                 ctrlEl.appendChild(b)
                 return b
             }
-            if (!coarse)
-                mk(icons.keys, "How to fly", () =>
-                    helpEl.classList.toggle("on")
-                )
+            const helpBtn = mk(icons.keys, "How to fly", () => {
+                helpEl.classList.toggle("on")
+                const open = helpEl.classList.contains("on")
+                helpBtn.setAttribute("aria-expanded", String(open))
+                helpEl.setAttribute("aria-hidden", String(!open))
+                helpEl.inert = !open
+            })
+            helpBtn.setAttribute("aria-expanded", "false")
             viewBtn = mk(icons.globe, "See the whole planet", () => {
                 if (state.docked) close()
                 setMode(state.mode === "overview" ? "chase" : "overview")
@@ -1804,16 +1811,23 @@ function boot() {
                 soundBtn = mk(icons.off, "Play sound", () => setSound(!soundOn))
             helpEl = doc.createElement("div")
             helpEl.className = "tp-help"
-            helpEl.innerHTML = [
+            helpEl.setAttribute("aria-hidden", "true")
+            helpEl.inert = true
+            helpEl.innerHTML = (coarse ? [
+                ["Tap", "Fly to a landmark"],
+                ["Drag", "Look around"],
+                ["Pinch", "Zoom"],
+                ["Globe", "Take off / planet view"],
+            ] : [
                 ["W A S D", "Fly Nimbus"],
                 ["Shift", "Faster"],
                 ["Click", "Fly to a spot or a building"],
                 ["Drag", "Look around"],
                 ["Scroll", "Zoom out to the planet"],
                 ["Esc", "Take off again"],
-            ]
+            ])
                 .map(([k, v]) => `<kbd>${k}</kbd><span>${v}</span>`)
-                .join("")
+                .join("") + `<a href="/credits" target="_blank" rel="noopener noreferrer">Model credits ↗</a>`
             ui.appendChild(helpEl)
         }
         let tip = null
@@ -2300,22 +2314,22 @@ function boot() {
                         uFocus: { value: 0.5 },
                         uRange: { value: 0.2 },
                         uPx: { value: new THREE.Vector2(1 / 1440, 1 / 900) },
-                        uVig: { value: 0.3 },
+                        uVig: { value: 0.12 },
                         uTime,
                     },
                     vertexShader: `varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
                     fragmentShader: `uniform sampler2D tDiffuse; uniform float uAmt,uFocus,uRange,uVig,uTime; uniform vec2 uPx; varying vec2 vUv;
                   float h(vec2 p){ return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453); }
                   void main(){
-                    float b=smoothstep(uRange,uRange+.34,abs(vUv.y-uFocus))*uAmt*3.2;
+                    float b=smoothstep(uRange,uRange+.34,abs(vUv.y-uFocus))*uAmt*1.1;
                     vec4 c=texture2D(tDiffuse,vUv);
                     if(b>.05){ // 12-tap golden-angle disc, rotated per pixel to hide the pattern
                       float a0=h(vUv*731.)*6.2831; vec4 s=c; float w=1.;
                       for(int i=1;i<=12;i++){ float fi=float(i); float r=sqrt(fi/12.); float a=a0+fi*2.39996; vec2 o=vec2(cos(a),sin(a))*r*b*uPx*2.4; s+=texture2D(tDiffuse,vUv+o); w+=1.; }
                       c=s/w; }
                     vec2 d=vUv-.5; c.rgb*=1.-dot(d,d)*uVig*2.2;
-                    c.rgb=mix(c.rgb,c.rgb*vec3(1.03,1.,.97),.6);
-                    c.rgb+=(h(vUv*vec2(1920.,1080.)+fract(uTime))-.5)*.008;
+                    float l=dot(c.rgb,vec3(.2126,.7152,.0722)); c.rgb=mix(vec3(l),c.rgb,1.10);
+                    c.rgb+=(h(vUv*vec2(1920.,1080.)+fract(uTime))-.5)*.002;
                     gl_FragColor=c; }`,
                 })
                 composer.addPass(tiltH)
@@ -2369,10 +2383,13 @@ function boot() {
             hemi.intensity = lerp(a.hemiI, b.hemiI, t)
             sun.color.copy(mix("sun"))
             sun.intensity = lerp(a.sunI, b.sunI, t)
-            rim.intensity = lerp(0.45, 0.9, t)
-            seaU.uDeep.value.copy(tmpC.copy(C("#2f8e96")).lerp(C("#173a5c"), t))
+            rim.intensity = lerp(0.35, 0.9, t)
+            scene.fog.color.copy(mix("bottom"))
+            scene.fog.density = lerp(.0035, .0025, t)
+            root.style.setProperty("--control-ink", tmpC.copy(C("#123854")).lerp(C("#f8efda"), t).getStyle())
+            seaU.uDeep.value.copy(tmpC.copy(C("#087dd0")).lerp(C("#173a5c"), t))
             seaU.uShallow.value.copy(
-                tmpC.copy(C("#6fc7c0")).lerp(C("#2c5f80"), t)
+                tmpC.copy(C("#40d2e3")).lerp(C("#2c5f80"), t)
             )
             starMat.uniforms.uO.value = lerp(a.stars, b.stars, t)
             mats.glass.emissiveIntensity = lerp(0.0, 1.05, t)
@@ -2497,7 +2514,7 @@ function boot() {
                 }
                 targetAlt = lerp(
                     groundAt(sp.u) + HOVER,
-                    p.padWorld.length() + 0.95,
+                    p.padWorld.length() + LANDING_HOVER,
                     e
                 )
                 if (pilot.t >= 1 && sp.u.angleTo(p.padDir) < 0.01) {
@@ -2511,7 +2528,7 @@ function boot() {
                 }
             } else if (pilot.mode === "landed") {
                 const p = places.find((x) => x.key === pilot.key)
-                targetAlt = p.padWorld.length() + 0.95
+                targetAlt = p.padWorld.length() + LANDING_HOVER
             }
             // never fly through a building: climb over it unless we're landing on its pad
             if (pilot.mode !== "land" && pilot.mode !== "landed")
@@ -2733,8 +2750,8 @@ function boot() {
             } else {
                 // chase: behind and above the ship, horizon curving away
                 const back = tmpV.copy(spr.hd).applyAxisAngle(sp.u, cam.yaw)
-                const d = 14 * cam.zoom,
-                    hgt = (6 + cam.pitch * 7) * cam.zoom
+                const d = 10 * cam.zoom,
+                    hgt = (4.7 + cam.pitch * 7) * cam.zoom
                 want.pos
                     .copy(ship.position)
                     .addScaledVector(back, -d)
@@ -2767,8 +2784,7 @@ function boot() {
             camera.position.copy(camPos)
             camera.up.copy(camUp)
             camera.lookAt(camLook)
-            const wantX = docked && W >= 810 ? Math.min(220, W * 0.17) : 0,
-                wantY = docked && W < 810 ? Hh * 0.27 : 0
+            const wantX = 0, wantY = 0
             sdNum(cam, "vx", wantX, 0.7, dt)
             sdNum(cam, "vy", wantY, 0.7, dt)
             if (Math.abs(cam.vx) > 0.5 || Math.abs(cam.vy) > 0.5)
@@ -2823,14 +2839,14 @@ function boot() {
                 .addScaledVector(cdir, -100)
                 .addScaledVector(camUp, 40)
             if (tiltH) {
-                const amt = ov ? 0 : docked ? 1 : 0.6
+                const amt = ov ? 0 : docked ? .35 : .2
                 tiltH.uniforms.uAmt.value = damp(
                     tiltH.uniforms.uAmt.value,
                     amt,
                     2,
                     dt
                 )
-                tiltH.uniforms.uFocus.value = docked && W < 810 ? 0.72 : 0.47
+                tiltH.uniforms.uFocus.value = .5
             }
         }
         const proj = new THREE.Vector3(),
@@ -2994,14 +3010,6 @@ function boot() {
                         1 + (0.5 + 0.5 * Math.sin(uTime.value * 2.6)) * 2.5
             })
             updateLabels()
-            if (ctrlEl) {
-                const hide = !!state.docked && W < 810
-                if (ctrlEl._h !== hide) {
-                    ctrlEl._h = hide
-                    ctrlEl.style.opacity = hide ? "0" : "1"
-                    ctrlEl.style.pointerEvents = hide ? "none" : "auto"
-                }
-            }
             if (audio && soundOn && audio.ctx.currentTime > audio.next) {
                 chime()
                 audio.next = audio.ctx.currentTime + 9 + Math.random() * 9
@@ -3119,7 +3127,7 @@ function boot() {
             quickLand(p)
             pilot = { mode: "landed", key: h0 }
             sp.landed = true
-            sp.alt = p.padWorld.length() + 0.95
+            sp.alt = p.padWorld.length() + LANDING_HOVER
             state.docked = h0
             state.started = true
             setMode("chase")
@@ -3223,6 +3231,7 @@ function boot() {
                         })
                 })
                 if (composer && composer.dispose) composer.dispose()
+                celRamp.dispose()
                 renderer.dispose()
                 root.remove()
                 const g = win.__planet
@@ -3288,7 +3297,7 @@ export default function DragonBallGlobe(inputProps) {
                         labels: props.labels,
                         sound: props.sound,
                         interactive: true,
-                        hint: true,
+                        hint: false,
                         font: "600 12px system-ui, sans-serif",
                         loaderTitle: props.loaderTitle,
                         loaderSubtitle: props.loaderSubtitle,

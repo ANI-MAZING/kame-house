@@ -38,20 +38,20 @@ The supplied `DragonBall_Portfolio_Globe.tsx` is the base for `src/components/pl
 ## Controls
 
 - WASD or arrow keys: fly Nimbus. Shift: faster.
-- Click/tap a landmark, its label, or a destination button: fly there and land.
+- Click/tap a landmark, or its floating label: fly there and land.
 - Click the same destination again during flight: land immediately.
 - Drag: orbit the planet or look around while flying.
 - Scroll/pinch: zoom.
-- Escape: take off. The name or the scouter’s arrow returns to the overview.
-- The bottom controls show keyboard help, change the view, toggle day/night, and enable ambient synthesized sound.
+- Escape: take off. The globe control returns to the overview.
+- The small transparent vertical controls at the lower left show keyboard help, change the view, toggle day/night, and enable ambient synthesized sound.
 - URL hashes support direct links and browser history: `#home`, `#about`, `#projects`, `#experience`, `#skills`, `#journal`, `#contact`.
 
-The radar counts the unique landmarks visited during the current page session. It reports autopilot and landing status from the actual scene events.
+The world fills the viewport without a navigation bar, footer, or landing-status capsule. Landmark labels provide navigation; the help control also links to model credits.
 
 ## Customize
 
 - `src/lib/portfolio.ts`: identity, colors, destination labels.
-- `src/components/planet/PlanetExperience.tsx`: page layout, navigation, radar status.
+- `src/components/planet/PlanetExperience.tsx`: fullscreen world and intro loader.
 - `src/components/planet/DragonBallGlobe.tsx`: world assembly, lighting, terrain, and flight simulation.
 - `src/components/planet/LandmarkModels.ts`: model normalization, material fitting, asynchronous loading, and disposal.
 - `src/lib/landmarks.ts`: landmark mapping, scale, orientation, foundations, landing pads, and framing.
@@ -77,7 +77,7 @@ The name and creative-developer label come from the supplied file. Personal proj
 
 ## Kid Goku and Nimbus
 
-“Son Goku and Kintoun Nimbus” by [Antouss](https://sketchfab.com/antouss), [source model](https://sketchfab.com/3d-models/son-goku-and-kintoun-nimbus-0e05229282e644ab978d7d9c09ab4ec2), is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The website also displays attribution in the footer. The original GLB binary is preserved; runtime transforms normalize it to the flight controller. The original unlit painted textures are retained.
+“Son Goku and Kintoun Nimbus” by [Antouss](https://sketchfab.com/antouss), [source model](https://sketchfab.com/3d-models/son-goku-and-kintoun-nimbus-0e05229282e644ab978d7d9c09ab4ec2), is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The website also displays attribution on `/credits`, linked from the help control. The original GLB binary is preserved; runtime transforms normalize it to the flight controller. The original unlit painted textures are retained.
 
 The loader waits for the character and textures before entry. The rider leans and bobs with flight and hovers over landing pads. Nimbus uses rounded golden lobes, warm outlines, spiral details, and a long attached tapered tail based on the supplied visual reference. The tail gently follows turns; there are no movement particles or smoke. The procedural cloud and a retry action keep the world usable if the character fails to load. Asset cleanup handles asynchronous loads that finish after a development remount or unmount.
 
@@ -85,4 +85,6 @@ The loader waits for the character and textures before entry. The rider leans an
 
 The source landmarks total approximately 220 MB. Their web copies total approximately 6 MB, with WebP textures and meshoptimizer geometry compression. The original Downloads files are untouched. The runtime decoder is bundled locally, and entry waits until the landmark models are loaded and rendered. Native scene backgrounds are removed to share the same sky, ocean, terrain, and lighting. Dende’s landing pad sits on the courtyard deck; the other pads follow their site surfaces or nearby terrain. Goku and Nimbus are scaled together to suit the imported architecture.
 
-Model credits are available in the site footer and in `public/models/landmarks/CREDITS.md`. Dende’s Lookout is CC BY-NC 4.0; the other landmarks are CC BY 4.0, as recorded in their embedded metadata.
+Model credits are available at `/credits` through the help control and in `public/models/landmarks/CREDITS.md`. Dende’s Lookout is CC BY-NC 4.0; the other landmarks are CC BY 4.0, as recorded in their embedded metadata.
+
+Opaque landmarks, terrain, and vegetation share a three-band cel ramp. Saturated blue skies, turquoise water, warm sunlight, and clearer shadows give the scene an anime palette. Goku and Nimbus retain their native proportions under one uniform scale, with adjusted landing height and a larger Kame House site.
