@@ -89,7 +89,6 @@ button:focus-visible, a:focus-visible { outline: 2px solid #f5b634; outline-offs
 
 /* The world's handbook: ink, parchment, and muted game-menu colors. */
 .dragon-world { --field-width: clamp(350px, 32vw, 480px); --panel-gap: 20px; --paper: #f0dfba; --field-ink: #342f24; }
-.dragon-world.has-panel .planet-stage { right: calc(var(--field-width) + var(--panel-gap) * 2); }
 .section-panel { position: absolute; z-index: 14; top: calc(90px + var(--panel-gap)); right: var(--panel-gap); bottom: var(--panel-gap); width: var(--field-width); padding: 0 24px 22px; overflow-y: auto; overscroll-behavior: contain; background: var(--paper); color: var(--field-ink); border: 1.5px solid #6f5e3f; border-radius: 18px; box-shadow: 0 18px 42px #14294045, 0 4px 0 #6c583b66, inset 0 0 0 3px #fff0ce66; scrollbar-width: thin; scrollbar-color: #968265 #e8d4ae; font: 15px/1.6 Georgia, "Times New Roman", serif; animation: field-enter .24s ease-out; }
 @keyframes field-enter { from { transform: translateX(25px); opacity: .6; } to { transform: none; opacity: 1; } }
 .section-panel > :not(.field-paper) { position: relative; }
@@ -220,7 +219,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid #f5b634; outline-offs
 .quest-star { color: #978044; font-size: 17px; }
 @media (max-width: 1100px) { .section-panel { padding-inline: 20px; } .section-panel .field-panel-top { margin-inline: -20px; padding-inline: 19px; } .section-panel h1 { font-size: 25px; } }
 @media (max-width: 850px) { .section-panel { top: calc(112px + var(--panel-gap)); } }
-@media (max-width: 760px) { .dragon-world { --panel-gap: 14px; } .dragon-world.has-panel .planet-stage { right: 0; } .section-panel { width: min(calc(100vw - 28px), 420px); padding-inline: 20px; border-radius: 16px; } }
+@media (max-width: 760px) { .dragon-world { --panel-gap: 14px; } .section-panel { width: min(calc(100vw - 28px), 420px); padding-inline: 20px; border-radius: 16px; } }
 @media (prefers-reduced-motion: reduce) { .section-panel { animation: none; } }
 .section-about .portrait-placeholder { height: 140px; margin-bottom: 18px; }
 .section-about .about-description { margin-top: 14px; font-size: 14px; line-height: 1.7; }

@@ -99,7 +99,7 @@ The landing prompt uses physical 3D distance to each pad, with a small exit marg
 
 ## Section handbook
 
-Each destination opens a floating parchment card at about 32% of the desktop viewport (350–480 px), inset 20 px from the world edges. Rounded corners, an ink border, and a soft shadow keep it separate from the globe. On smaller screens it uses 14 px margins and its own scroll area. Select a destination, deliberately pause the pointer over its stationary 3D model, or land to open its notes. Passing nearby, flying, and releasing a drag never open a popup. Close with × or Escape; WASD flight and planet overview also dismiss it.
+Each destination opens a floating parchment card at about 32% of the desktop viewport (350–480 px), inset 20 px from the world edges. Rounded corners, an ink border, and a soft shadow keep it separate from the globe. The card overlays the full-size canvas; opening or closing it does not resize the renderer or change the scene’s aspect ratio. On smaller screens it uses 14 px margins and its own scroll area. Select a destination, deliberately pause the pointer over its stationary 3D model, or land to open its notes. Passing nearby, flying, and releasing a drag never open a popup. Close with × or Escape; WASD flight and planet overview also dismiss it.
 
 - Home: welcome illustration and linked exploration quests.
 - About: portrait placeholder, a short resume-based bio, VESIT education, interests, and Projects/Contact shortcuts.
