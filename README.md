@@ -1,59 +1,70 @@
-# Kame House
+# Kame House — Earth Portfolio
 
-A Next.js portfolio built from the supplied Landfall `TinyPlanet` and `PlanetLoader` components. The original scene, loading animation, ship controls, buildings, day/night lighting, and synthesized sound are preserved.
+A Dragon Ball inspired 3D portfolio built with Next.js, React, and Three.js. Fly a Capsule Corp pod around a small procedural Earth, visit seven landmarks, and switch between daylight and night.
 
-## Run locally
+This version lives on `feat/dragon-ball-portfolio`. The original planet portfolio remains on `main`.
 
-Requires Node.js 20.9 or later.
+## Run
+
+Node.js 20.9 or later is required.
 
 ```sh
 npm install
-npm run dev
+npm run dev -- --port 3001
 ```
 
-Open http://127.0.0.1:3000. To use another port: `npm run dev -- --port 3001`.
+Open http://127.0.0.1:3001. Without a port override, `npm run dev` uses port 3000.
 
 ```sh
 npm run typecheck
 npm run build
-npm start
+npm start -- --port 3001
 ```
 
-## Explore
+## The world
 
-- Enter the planet through the wireframe loader.
-- Fly with WASD or arrow keys; hold Shift to go faster.
-- Click or tap a building, its label, or the top navigation to fly there and land.
-- Drag to look around; scroll or pinch to zoom.
-- Press Escape to take off; use the globe control or the name to return to the overview.
-- Toggle day/night and ambient sound with the bottom controls.
-- `#about`, `#work`, `#journal`, and `#contact` support direct links and browser navigation.
+| Section | Landmark |
+| --- | --- |
+| Home | Kami’s Lookout — raised garden platform and temple |
+| About | Kame House — pink house, red roof, palms, and a beach island |
+| Projects | Capsule Corp — white dome, blue windows, and a yellow tower |
+| Experience | Red Ribbon Lab — industrial building, RR sign, and antenna |
+| Skills | Korin Tower — tall column and elevated landing deck |
+| Journal | Mountain Village — small blue-roofed houses among the rocks |
+| Contact | World Tournament — tiled arena and traditional entrance gate |
+
+The supplied `DragonBall_Portfolio_Globe.tsx` is the base for `src/components/planet/DragonBallGlobe.tsx`. The architecture and round pod have been rebuilt with procedural Three.js geometry. All models, signs, and Dragon Ball icons render locally; no external model service is required.
+
+## Controls
+
+- WASD or arrow keys: fly the pod. Shift: faster.
+- Click/tap a landmark, its label, or a destination button: fly there and land.
+- Click the same destination again during flight: land immediately.
+- Drag: orbit the planet or look around while flying.
+- Scroll/pinch: zoom.
+- Escape: take off. The name or the scouter’s arrow returns to the overview.
+- The bottom controls show keyboard help, change the view, toggle day/night, and enable ambient synthesized sound.
+- URL hashes support direct links and browser history: `#home`, `#about`, `#projects`, `#experience`, `#skills`, `#journal`, `#contact`.
+
+The radar counts the unique landmarks visited during the current page session. It reports autopilot and landing status from the actual scene events.
 
 ## Customize
 
-Edit `src/lib/portfolio.ts` for the name, subtitle, accent, and destination labels. The original Ren Okada demo identity is retained until you supply your own content.
+- `src/lib/portfolio.ts`: identity, colors, destination labels.
+- `src/components/planet/PlanetExperience.tsx`: page layout, navigation, radar status.
+- `src/components/planet/DragonBallGlobe.tsx`: models, lighting, terrain, flight simulation.
+- `src/components/planet/PlanetLoader.tsx`: wireframe intro and loading progress.
+- `src/components/planet/DragonBall.tsx`: one-through-seven star icons.
+- `src/app/globals.css`: theme and responsive layout.
 
-| File | Purpose |
-| --- | --- |
-| `src/app/page.tsx` | Home route |
-| `src/app/layout.tsx` | Document metadata and viewport |
-| `src/app/globals.css` | Fullscreen layout and navigation |
-| `src/components/planet/PlanetExperience.tsx` | Browser-only world, navigation, and loader |
-| `src/components/planet/TinyPlanet.tsx` | Original Three.js scene and simulation |
-| `src/components/planet/PlanetLoader.tsx` | Original canvas wireframe loader |
-| `src/components/planet/PlanetKit.tsx` | Optional vegetation asset data |
-| `src/lib/planet-events.ts` | Typed command helper |
+The name and creative-developer label come from the supplied file. Personal project details, work history, skills, journal entries, and contact information have not been invented. Content panels can listen to the scene’s `planet` events (`arrive` and `leave`) and use `detail.key` to select a section.
 
-The scene dispatches `planet` events such as `visit`, `arrive`, and `leave`. Portfolio content panels can listen for `arrive` and use its `detail.key` to show the corresponding section. They were not present in the supplied source and are not fabricated here.
+## Technical notes
 
-## Migration notes
-
-- Uses the Next.js App Router, TypeScript, and React 19.
-- Framer editor controls and imports were removed. Defaults are applied inside the components for React 19 compatibility.
-- Three.js 0.165.0 and its matching add-ons are installed locally rather than fetched from a CDN.
-- The WebGL scene loads on the client with `next/dynamic`; the loader can render immediately.
-- The supplied scene and loader retain their original `@ts-nocheck` while the surrounding application uses strict TypeScript.
-- `PlanetKit.tsx` was not supplied. `KIT = null` activates the scene's original procedural vegetation. Replace it with the original asset bundle if available.
-- Fonts use local system fallbacks, so builds do not require a font service.
-
-This is the explorable single-planet portfolio shown in the preview. It does not add multiple orbiting planets or authored portfolio content.
+- Next.js App Router with a browser-only dynamically imported WebGL scene.
+- Framer imports and editor-only code are removed; component defaults work with React 19.
+- Three.js 0.165.0 and its add-ons load from the installed package rather than a CDN.
+- The optional `PlanetKit.tsx` asset bundle was not supplied; original procedural vegetation is used.
+- The imported scene and loader retain `@ts-nocheck`; the surrounding application uses strict TypeScript.
+- Audio resume cancellation is handled during React development remounts.
+- Daylight is the initial art direction; the night toggle remains available.

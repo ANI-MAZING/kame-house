@@ -1,8 +1,8 @@
 // @ts-nocheck
 "use client"
 
-/* Landfall — Tiny Planet: an interactive 3D world (three.js) for a Framer portfolio.
-   Fly the little ship with W A S D, or click a building to land on its pad.
+/* Dragon Ball — Earth Portfolio: a procedural Three.js world for Next.js.
+   Fly the Capsule Corp pod with W A S D, or click a building to land on its pad.
    Events: window "planet" {type,key}; commands: window "planet:command" {type:"visit",key} | {type:"close"} */
 import { useEffect, useRef, useState } from "react"
 import { KIT } from "./PlanetKit.tsx"
@@ -33,7 +33,7 @@ const loadKit = () =>
               )
                   .arrayBuffer()
                   .catch(() => null)))
-// Three.js and add-ons are bundled locally from the same installed package.
+// Three.js and matching add-ons load from the local package.
 // loading progress for the page's loader (window "planet" {type:"progress", p})
 const progress = (p) => {
     if (typeof window === "undefined") return
@@ -85,7 +85,7 @@ if (typeof window !== "undefined") {
 function boot() {
     const DEPS_DEFAULT = null
 
-    /* Tiny Planet — a small world you fly a little ship around.
+    /* Tiny Planet — a Dragon Ball-inspired world you fly a Capsule Corp pod around.
    createTinyPlanet(container, options, deps) -> { destroy, command, info }
    Events:   window "planet" {type: loaded|start|visit|arrive|leave|time|sound|quality, key}
    Commands: window "planet:command" {type:"visit",key} | {type:"close"} | {type:"night",on} | {type:"sound",on} | {type:"enter",sound}
@@ -95,43 +95,18 @@ function boot() {
     const EVT = "planet"
     const DEFAULTS = {
         places: [
-            {
-                key: "about",
-                title: "House",
-                label: "Studio",
-                kind: "studio",
-                lat: 0.36,
-                lon: -0.5,
-            },
-            {
-                key: "work",
-                title: "Pavilion",
-                label: "Projects",
-                kind: "pavilion",
-                lat: 0.05,
-                lon: 0.75,
-            },
-            {
-                key: "journal",
-                title: "Archive",
-                label: "Journal",
-                kind: "archive",
-                lat: -0.42,
-                lon: 1.95,
-            },
-            {
-                key: "contact",
-                title: "Observatory",
-                label: "Contact",
-                kind: "observatory",
-                lat: 0.55,
-                lon: 2.95,
-            },
+            { key: "home", title: "Kami's Lookout", label: "Home", kind: "lookout", lat: 0.62, lon: -0.45 },
+            { key: "about", title: "Kame House", label: "About", kind: "kame", lat: 0.18, lon: 0.45 },
+            { key: "projects", title: "Capsule Corp", label: "Projects", kind: "capsule", lat: -0.12, lon: 1.25 },
+            { key: "experience", title: "Red Ribbon Lab", label: "Experience", kind: "lab", lat: 0.38, lon: 2.05 },
+            { key: "skills", title: "Korin Tower", label: "Skills", kind: "korin", lat: -0.42, lon: 2.75 },
+            { key: "journal", title: "Mountain Village", label: "Journal", kind: "village", lat: -0.62, lon: -1.7 },
+            { key: "contact", title: "World Tournament", label: "Contact", kind: "tournament", lat: 0.02, lon: -2.65 },
         ],
         images: [],
-        accent: "#17806D",
-        ink: "#141619",
-        plate: "rgba(255,255,255,0.86)",
+        accent: "#1976D2",
+        ink: "#101B2D",
+        plate: "rgba(255,255,255,0.92)",
         timeOfDay: "auto",
         controls: true,
         labels: true,
@@ -140,8 +115,8 @@ function boot() {
         hint: true,
         quality: "auto",
         font: "500 14px 'Inter', system-ui, sans-serif",
-        loaderTitle: "",
-        loaderSubtitle: "",
+        loaderTitle: "EARTH PORTFOLIO",
+        loaderSubtitle: "A little world by Aniruddha Gharat",
         loaderMark: true,
     }
     const R = 30 // planet radius
@@ -234,9 +209,9 @@ function boot() {
     const C = (h) => new THREE.Color(h)
     const PAL = {
         day: {
-            top: C("#9fb4e3"),
-            mid: C("#f4dccd"),
-            bottom: C("#fbf1e8"),
+            top: C("#8dc7f2"),
+            mid: C("#d5efff"),
+            bottom: C("#fff7df"),
             halo: C("#ffe2cf"),
             sun: C("#fff0db"),
             sunI: 3.1,
@@ -322,7 +297,7 @@ function boot() {
         root.setAttribute("role", "application")
         root.setAttribute(
             "aria-label",
-            "Interactive model of a small planet. Use the menu to open a section, or steer the little ship with W A S D."
+            "Dragon Ball portfolio world. Visit seven landmarks or fly the Capsule Corp pod with W A S D."
         )
         container.appendChild(root)
         const hiQ = o.quality === "high" || (o.quality === "auto" && !coarse)
@@ -548,10 +523,17 @@ function boot() {
             e += Math.max(0, e - 0.25) * rdg * rdg * 1.1
             for (const p of places) {
                 const a = v.angleTo(p.dir)
-                if (a < 0.5) {
-                    const t = smooth(0.24, 0.5, a)
+                if (a < 0.38) {
+                    const t = smooth(0.18, 0.38, a)
                     e = lerp(PLATEAU, Math.max(e, PLATEAU * 0.7), t)
                 }
+            }
+            // Kame House sits on its own beach island, surrounded by a shallow lagoon.
+            const kame = places.find((p) => p.key === "about")
+            const coast = kame ? v.angleTo(kame.dir) : 10
+            if (coast < .38) {
+                const island = lerp(PLATEAU, -.18, smooth(.17, .23, coast))
+                e = lerp(island, e, smooth(.28, .38, coast))
             }
             return e
         }
@@ -579,11 +561,11 @@ function boot() {
                 seabed: C("#cfc29e"),
                 foam: C("#f1f3ea"),
                 sand: C("#ead9b4"),
-                grassA: C("#a8c47e"),
-                grassB: C("#8fb46e"),
-                field1: C("#cdd28b"),
-                field2: C("#b3c97a"),
-                forest: C("#5e8d5e"),
+                grassA: C("#96c876"),
+                grassB: C("#76b864"),
+                field1: C("#c3d897"),
+                field2: C("#a5cb78"),
+                forest: C("#428653"),
                 rock: C("#ab9f95"),
                 rock2: C("#8f8580"),
                 snow: C("#f7f4ef"),
@@ -858,230 +840,170 @@ function boot() {
             ]),
         ]
 
-        // ---------- architecture kits (local frame: +Y up, +Z = front facade, landing pad in front)
+        // ---------- Dragon Ball landmarks, built locally from procedural geometry
+        const theme = {
+            pink: M("#f4a6ae"), red: M("#c84338"), blue: M("#2879ba"),
+            navy: M("#1c354f"), gold: M("#f4b742"), cream: M("#fff2cb"),
+            sand: M("#f3dfa8"), leaf: M("#438e5c"), lab: M("#627886"),
+        }
+        function sign(g, label, w, h, x, y, z, fg = "#233248", bg = "#fff2cb") {
+            const cv = doc.createElement("canvas")
+            cv.width = 1024; cv.height = 256
+            const cx = cv.getContext("2d")
+            cx.fillStyle = bg; cx.fillRect(0, 0, 1024, 256)
+            cx.fillStyle = fg; cx.font = "900 100px Arial, sans-serif"
+            cx.textAlign = "center"; cx.textBaseline = "middle"
+            cx.fillText(label, 512, 137, 960)
+            const tex = new THREE.CanvasTexture(cv)
+            tex.colorSpace = THREE.SRGBColorSpace
+            const plate = mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({
+                map: tex, transparent: true, side: THREE.DoubleSide, toneMapped: false,
+            }), x, y, z, false)
+            g.add(plate)
+            return plate
+        }
+        function roof(g, w, h, d, x, y, z, mat = theme.red) {
+            const shape = new THREE.Shape()
+            shape.moveTo(-w / 2, 0); shape.lineTo(0, h); shape.lineTo(w / 2, 0); shape.closePath()
+            const geo = new THREE.ExtrudeGeometry(shape, { depth: d, bevelEnabled: false })
+            geo.translate(0, 0, -d / 2)
+            g.add(mesh(geo, mat, x, y, z))
+        }
+        function palm(g, x, z, h = 4.5, base = 0.4) {
+            const trunk = cyl(0.13, 0.24, h, mats.timber, x, base + h / 2, z, 7)
+            trunk.rotation.z = 0.11; g.add(trunk)
+            for (let k = 0; k < 7; k++) {
+                const a = k / 7 * Math.PI * 2
+                const leaf = mesh(new THREE.SphereGeometry(1, 8, 4), theme.leaf,
+                    x + Math.sin(a) * 1.1 - h * .1, base + h, z + Math.cos(a) * 1.1)
+                leaf.scale.set(.45, .12, 1.9); leaf.rotation.set(.15, a, .1)
+                g.add(leaf)
+            }
+        }
         const kits = {
-            studio(g) {
-                // white house with a timber volume cantilevered over the garden, and a pool
-                g.add(box(10, 0.25, 8.5, mats.stone, 0, 0.12, 0, 0.1))
-                g.add(box(5.2, 2.3, 3.8, mats.white, -0.8, 1.4, -0.6, 0.06))
-                g.add(box(3.6, 1.6, 0.06, mats.glass, -0.8, 1.35, 1.3, 0.01))
-                for (let i = 0; i < 4; i++)
-                    g.add(
-                        box(
-                            0.07,
-                            1.65,
-                            0.1,
-                            mats.white,
-                            -2.6 + i * 1.2,
-                            1.35,
-                            1.32,
-                            0.02
-                        )
-                    )
-                g.add(box(5.8, 1.8, 2.9, mats.timber, 1.1, 3.5, -0.9, 0.06))
-                for (let i = 0; i < 18; i++)
-                    g.add(
-                        box(
-                            0.08,
-                            1.7,
-                            0.08,
-                            mats.timberDark,
-                            -1.7 + i * 0.32,
-                            3.5,
-                            0.58,
-                            0.02
-                        )
-                    )
-                g.add(box(4.6, 1.0, 0.06, mats.glass, 1.6, 3.55, 0.6, 0.01))
-                g.add(box(6.1, 0.18, 3.2, mats.roof, 1.1, 4.5, -0.9, 0.05))
-                g.add(cyl(0.08, 0.08, 2.3, mats.white, 3.6, 1.4, 0.3, 8))
-                g.add(box(2.6, 0.12, 1.4, mats.stone, 2.7, 0.3, 2.2, 0.04))
-                g.add(box(2.3, 0.06, 1.15, mats.pool, 2.7, 0.36, 2.2, 0.02))
-                for (const [x, z] of [
-                    [-4.4, -3.4],
-                    [4.4, -3.6],
-                    [-4.3, 2.7],
-                ])
-                    g.add(box(0.9, 0.7, 2.8, mats.hedge, x, 0.6, z, 0.25))
-                glow(g, -0.8, 1.4, 1.8, 5, "#ffd39a")
-                glow(g, 1.6, 3.55, 1.1, 5, "#ffd39a")
-                return { h: 4.6, pad: [-3.2, 7.0] }
-            },
-            pavilion(g) {
-                // long thin roof plane on slender columns, glass back wall, three framed works
-                g.add(box(11, 0.4, 7.4, mats.stone, 0, 0.2, 0, 0.1))
-                for (let x = -4.8; x <= 4.81; x += 1.6)
-                    for (const z of [-3.2, 3.2])
-                        g.add(cyl(0.07, 0.07, 3.3, mats.white, x, 2.05, z, 10))
-                g.add(box(11.6, 0.22, 8.2, mats.white, 0, 3.8, 0, 0.05))
-                g.add(box(11.7, 0.05, 8.3, mats.copper, 0, 3.94, 0, 0.02))
-                g.add(box(10, 3.1, 0.05, mats.glass, 0, 2.0, -3.15, 0.01))
-                const frames = []
-                for (let i = 0; i < 3; i++) {
-                    const f = new THREE.Group()
-                    f.position.set(-3 + i * 3, 0.4, -2.6)
-                    g.add(f)
-                    f.add(
-                        box(2.2, 2.6, 0.12, mats.timberDark, 0, 1.55, 0, 0.02)
-                    )
-                    const art = new THREE.Mesh(
-                        new THREE.PlaneGeometry(1.95, 2.35),
-                        new THREE.MeshStandardMaterial({
-                            color: C(["#d9c9b6", "#a7b7c8", "#c9a9a0"][i]),
-                            roughness: 0.75,
-                        })
-                    )
-                    art.position.set(0, 1.55, 0.07)
-                    f.add(art)
-                    frames.push(art)
+            kame(g) {
+                g.add(cyl(5.8, 6.1, .5, theme.sand, 0, .2, 0, 40))
+                g.add(box(4.6, 2.9, 3.8, theme.pink, 0, 1.9, -.5))
+                g.add(box(5, .22, 4.3, mats.white, 0, .55, -.5))
+                roof(g, 5.5, 1.65, 4.7, 0, 3.4, -.5)
+                g.add(box(1.05, 1.9, .12, theme.cream, 0, 1.55, 1.46))
+                g.add(box(.74, 1.48, .15, theme.navy, 0, 1.5, 1.55))
+                for (const x of [-1.55, 1.55]) {
+                    g.add(box(1.1, 1.25, .16, mats.white, x, 2.05, 1.48))
+                    g.add(box(.86, 1.01, .18, theme.blue, x, 2.05, 1.57))
+                    g.add(box(.07, 1.01, .2, mats.white, x, 2.05, 1.66))
+                    g.add(box(.86, .07, .2, mats.white, x, 2.05, 1.66))
                 }
-                g.userData.frames = frames
-                g.add(box(3.4, 0.45, 1, mats.concrete, 0, 0.62, 0.6, 0.1))
-                g.add(box(8.4, 0.3, 2.6, mats.stone, 0, 0.25, 4.9, 0.08))
-                g.add(box(8, 0.08, 2.2, mats.pool, 0, 0.42, 4.9, 0.02))
-                glow(g, 0, 3, 0, 9, "#ffe1b5")
-                return { h: 4, pad: [-6.6, 6.6] }
+                sign(g, "KAME HOUSE", 3.3, .57, 0, 3.78, 1.87, "#bc3d3c", "#f6b1b7")
+                for (let k = 0; k < 3; k++) g.add(box(1.8, .15, .5, mats.white, 0, .15 + k * .14, 2.8 - k * .43))
+                palm(g, -4.3, -1.8, 5); palm(g, 4.4, -.9, 4.7); palm(g, -4, 3, 3.9)
+                glow(g, 0, 2, 1.7, 3, "#ffd58d")
+                return { h: 5.8, pad: [3.3, 4.1] }
             },
-            archive(g) {
-                // stepped terracotta archive with vertical fins and a roof garden
-                g.add(box(9, 0.25, 9, mats.stone, 0, 0.12, 0, 0.1))
-                const tiers = [
-                    [6, 2],
-                    [4.6, 1.9],
-                    [3.2, 1.8],
-                ]
-                let y = 0.25
-                tiers.forEach(([w, h], k) => {
-                    g.add(
-                        box(
-                            w,
-                            h,
-                            w,
-                            k === 1 ? mats.terracotta : mats.plaster,
-                            0,
-                            y + h / 2,
-                            0,
-                            0.06
-                        )
-                    )
-                    const n = Math.round(w / 0.45)
-                    for (let i = 0; i < n; i++) {
-                        const x = -w / 2 + 0.22 + i * ((w - 0.44) / (n - 1))
-                        g.add(
-                            box(
-                                0.07,
-                                h * 0.8,
-                                0.22,
-                                k === 1 ? mats.plaster : mats.terracotta,
-                                x,
-                                y + h / 2,
-                                w / 2 + 0.06,
-                                0.02
-                            )
-                        )
-                    }
-                    g.add(
-                        box(
-                            w * 0.92,
-                            h * 0.5,
-                            0.04,
-                            mats.glass,
-                            0,
-                            y + h * 0.52,
-                            w / 2 + 0.01,
-                            0.01
-                        )
-                    )
-                    y += h
-                })
-                g.add(box(3.4, 0.12, 3.4, mats.roof, 0, y + 0.06, 0, 0.04))
-                for (const [x, z] of [
-                    [-1, -1],
-                    [1, 0.8],
-                    [0.9, -1.1],
-                ])
-                    g.add(box(0.6, 0.6, 0.6, mats.hedge, x, y + 0.42, z, 0.25))
-                glow(g, 0, 2.2, 3.2, 7, "#ffd395")
-                return { h: y + 1, pad: [-5.6, 6.4] }
+            capsule(g) {
+                g.add(cyl(5.3, 5.5, .45, mats.white, 0, .22, 0, 40))
+                g.add(cyl(4.2, 4.2, 1.25, theme.cream, 0, 1.05, 0, 40))
+                g.add(mesh(new THREE.SphereGeometry(4.2, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2), mats.white, 0, 1.6, 0))
+                const band = mesh(new THREE.TorusGeometry(4.22, .2, 8, 48), theme.gold, 0, 1.63, 0)
+                band.rotation.x = Math.PI / 2; g.add(band)
+                g.add(box(1.6, 2.6, .25, theme.navy, 0, 1.55, 4.07))
+                sign(g, "CAPSULE CORP.", 5.0, .8, 0, 3.2, 3.98, "#152c45", "#f7f6ed")
+                for (const x of [-2.4, 2.4]) {
+                    g.add(mesh(new THREE.CircleGeometry(.63, 24), theme.blue, x, 2.05, 3.57))
+                    const rim = mesh(new THREE.TorusGeometry(.65, .08, 8, 24), theme.gold, x, 2.05, 3.6)
+                    g.add(rim)
+                }
+                g.add(cyl(.85, .85, 5.8, theme.gold, -5, 3.05, -.9, 24))
+                g.add(cyl(1, 1, .4, theme.navy, -5, 4.2, -.9, 24))
+                g.add(mesh(new THREE.SphereGeometry(.86, 20, 12), mats.white, -5, 5.95, -.9))
+                sign(g, "C", 1, .8, -5, 4.95, -.01, "#142f48", "#ffd164")
+                g.userData.frames = []
+                return { h: 6.7, pad: [4.6, 5.6] }
             },
-            observatory(g) {
-                // drum with a slowly turning copper dome, telescope slit, radio dish and beacon
-                g.add(cyl(4.4, 4.6, 0.35, mats.stone, 0, 0.17, 0, 32))
-                g.add(cyl(2.7, 2.7, 2.6, mats.plaster, 0, 1.6, 0, 32))
-                g.add(cyl(2.72, 2.72, 0.4, mats.glass, 0, 2.1, 0, 32))
-                const dome = new THREE.Group()
-                dome.position.y = 2.9
-                g.add(dome)
-                g.userData.dome = dome
-                dome.add(
-                    mesh(
-                        new THREE.SphereGeometry(
-                            2.8,
-                            32,
-                            16,
-                            0,
-                            Math.PI * 2,
-                            0,
-                            Math.PI / 2
-                        ),
-                        mats.copper
-                    )
-                )
-                const slit = mesh(RB(0.7, 2.6, 3, 0.1), mats.roof, 0, 1.2, 1.1)
-                slit.rotation.x = -0.6
-                dome.add(slit)
-                const scope = mesh(
-                    new THREE.CylinderGeometry(0.28, 0.34, 2.8, 16),
-                    mats.metal,
-                    0,
-                    1.6,
-                    1.3
-                )
-                scope.rotation.x = 0.9
-                dome.add(scope)
-                g.add(box(2.4, 1.5, 1.8, mats.white, 3.9, 0.95, -1.4, 0.06))
-                g.add(box(2.6, 0.12, 2, mats.roof, 3.9, 1.76, -1.4, 0.04))
-                const dish = new THREE.Group()
-                dish.position.set(-3.6, 0.3, -2.2)
-                g.add(dish)
-                dish.add(cyl(0.08, 0.1, 1.6, mats.metal, 0, 0.8, 0, 8))
-                const dm = new THREE.MeshStandardMaterial({
-                    color: C("#f5f2ec"),
-                    roughness: 0.6,
-                    side: THREE.DoubleSide,
-                })
-                const d = mesh(
-                    new THREE.SphereGeometry(
-                        0.9,
-                        20,
-                        8,
-                        0,
-                        Math.PI * 2,
-                        0,
-                        0.9
-                    ),
-                    dm,
-                    0,
-                    1.7,
-                    0
-                )
-                d.rotation.x = -0.7
-                dish.add(d)
-                g.add(cyl(0.05, 0.05, 0.9, mats.metal, 0, 5.4, 0, 6))
-                const lamp = mesh(
-                    new THREE.SphereGeometry(0.28, 16, 8),
-                    mats.beacon,
-                    0,
-                    5.85,
-                    0,
-                    false
-                )
-                g.add(lamp)
-                g.userData.lamp = lamp
-                g.userData.lampGlow = glow(g, 0, 5.85, 0, 5, o.accent, true)
-                return { h: 6, pad: [-5.2, 6.4] }
+            lookout(g) {
+                g.add(cyl(5.8, .9, 2.4, theme.cream, 0, 2.35, 0, 48))
+                g.add(cyl(5.9, 5.9, .25, theme.gold, 0, 3.6, 0, 48))
+                g.add(cyl(5.65, 5.65, .2, mats.white, 0, 3.83, 0, 48))
+                g.add(box(2.9, 2.1, 2.6, theme.cream, 0, 5, -1.6))
+                roof(g, 3.7, 1.2, 3.3, 0, 6.1, -1.6, theme.blue)
+                g.add(box(.8, 1.5, .14, theme.navy, 0, 4.75, -.23))
+                sign(g, "KAMI", 1.7, .5, 0, 5.8, -.23, "#806132", "#fff2cb")
+                for (const x of [-3.7, 3.7]) palm(g, x, -1.9, 3.3, 3.96)
+                for (let k = 0; k < 16; k++) {
+                    const a = k / 16 * Math.PI * 2
+                    g.add(cyl(.08, .08, .6, theme.gold, Math.sin(a) * 5.5, 4.23, Math.cos(a) * 5.5, 8))
+                }
+                return { h: 8, pad: [2.8, 2.2, 3.95] }
+            },
+            lab(g) {
+                g.add(box(9, .4, 7, mats.concrete, 0, .2, 0))
+                g.add(box(6.1, 3.6, 4.5, theme.lab, 0, 2.2, -.5))
+                g.add(box(6.5, .4, 4.9, theme.red, 0, 4.15, -.5))
+                for (let k = 0; k < 5; k++) g.add(box(.7, 1, .1, theme.blue, -2.3 + k * 1.15, 2.65, 1.78))
+                g.add(box(1.6, 1.8, .2, theme.navy, 0, 1.4, 1.85))
+                sign(g, "RR", 1.7, .9, 0, 4.2, 2.02, "#ffffff", "#c83f35")
+                for (const x of [-3.8, 3.8]) {
+                    g.add(cyl(.46, .6, 5.6, theme.navy, x, 3, -1.5, 12))
+                    g.add(cyl(.65, .65, .35, theme.red, x, 5.4, -1.5, 12))
+                }
+                g.add(cyl(.08, .08, 1.5, theme.navy, 1.8, 5.1, -.5, 8))
+                const dish = mesh(new THREE.SphereGeometry(.9, 16, 8, 0, Math.PI * 2, 0, .9), mats.white, 1.8, 5.9, -.5)
+                dish.rotation.x = -.65; g.add(dish)
+                return { h: 6.8, pad: [-4, 5.9] }
+            },
+            korin(g) {
+                g.add(cyl(1.2, 1.6, .5, theme.cream, 0, .25, 0, 24))
+                g.add(cyl(.42, .7, 8, theme.cream, 0, 4.3, 0, 24))
+                for (let k = 1; k < 8; k++) g.add(cyl(.53, .53, .13, theme.gold, 0, k + .4, 0, 24))
+                const bulb = mesh(new THREE.SphereGeometry(2.2, 24, 12), theme.cream, 0, 8.35, 0)
+                bulb.scale.y = .48; g.add(bulb)
+                g.add(cyl(2.4, 2.4, .18, theme.gold, 0, 8.9, 0, 32))
+                for (let k = 0; k < 8; k++) {
+                    const a = k / 8 * Math.PI * 2
+                    g.add(cyl(.12, .12, 1.4, mats.white, Math.sin(a) * 1.65, 9.6, Math.cos(a) * 1.65, 8))
+                }
+                g.add(cyl(0, 2.8, 1.3, theme.blue, 0, 10.9, 0, 32))
+                g.add(mesh(new THREE.SphereGeometry(.23, 12, 8), theme.gold, 0, 11.7, 0))
+                g.add(box(2, .2, 3.3, theme.cream, 0, 8.78, 2.5))
+                g.add(cyl(2.05, 2.05, .18, theme.cream, 0, 8.78, 3.6, 32))
+                return { h: 12, pad: [0, 3.6, 8.9] }
+            },
+            village(g) {
+                g.add(cyl(5.4, 5.7, .4, theme.sand, 0, .2, 0, 32))
+                for (const [x, z, h] of [[-3, -2, 4.3], [2.7, -3.4, 5.5]]) {
+                    const rock = mesh(new THREE.IcosahedronGeometry(1, 1), mats.stone, x, h / 2, z)
+                    rock.scale.set(2, h, 2); g.add(rock)
+                }
+                for (const [x, z, h] of [[-2.7, .9, 1.8], [.5, -.7, 2.7], [3, 1.4, 1.6]]) {
+                    g.add(box(2.2, h, 2.1, theme.cream, x, h / 2 + .4, z))
+                    roof(g, 2.8, .9, 2.6, x, h + .4, z, theme.blue)
+                    g.add(box(.6, 1.1, .15, mats.timberDark, x, 1, z + 1.1))
+                }
+                sign(g, "MOUNTAIN VILLAGE", 3.3, .6, .3, 2.3, 2.01)
+                return { h: 7, pad: [-3.1, 5.5] }
+            },
+            tournament(g) {
+                g.add(box(8.5, .6, 8.5, mats.stone, 0, .3, -.5))
+                g.add(box(7.3, .12, 7.3, theme.cream, 0, .67, -.5))
+                for (let k = -3; k <= 3; k++) {
+                    g.add(box(.025, .02, 7.2, mats.concrete, k, .74, -.5, .001))
+                    g.add(box(7.2, .02, .025, mats.concrete, 0, .74, k - .5, .001))
+                }
+                for (const x of [-2.55, 2.55]) {
+                    g.add(cyl(.26, .36, 3.7, theme.red, x, 1.95, 4, 12))
+                    g.add(box(1, .3, 1.2, theme.gold, x, 3.7, 4))
+                }
+                roof(g, 7.2, 1.1, 2, 0, 3.85, 4, theme.blue)
+                roof(g, 5.2, .75, 1.4, 0, 4.87, 4, theme.blue)
+                sign(g, "WORLD TOURNAMENT", 4.45, .72, 0, 3.8, 5.02, "#182d47", "#ffe6aa")
+                for (const x of [-4.3, 4.3]) for (const z of [-4.8, 3.8]) {
+                    g.add(cyl(.06, .06, 3.6, theme.navy, x, 1.8, z, 8))
+                    g.add(box(.95, 1.3, .05, theme.red, x + .43, 2.8, z))
+                }
+                return { h: 6.1, pad: [-5.4, 5.9] }
             },
         }
+
         const placeGroups = []
         places.forEach((p, i) => {
             const g = anchor(p.dir, 0, i * 1.1 + 0.35)
@@ -1091,7 +1013,7 @@ function boot() {
             p.group = g
             placeGroups.push(g)
             const pad = new THREE.Group()
-            pad.position.set(k.pad[0], 0, k.pad[1])
+            pad.position.set(k.pad[0], k.pad[2] || 0, k.pad[1])
             g.add(pad)
             pad.add(cyl(1.9, 2.0, 0.22, mats.concrete, 0, 0.11, 0, 32))
             const ring = mesh(
@@ -1136,12 +1058,7 @@ function boot() {
             polygonOffset: true,
             polygonOffsetFactor: -2,
         })
-        ;[
-            [0, 1],
-            [1, 2],
-            [2, 3],
-            [3, 0],
-        ].forEach(([ia, ib]) => {
+        places.map((_, i) => [i, (i + 1) % places.length]).forEach(([ia, ib]) => {
             const A = places[ia].padDir,
                 B = places[ib].padDir,
                 n = 160,
@@ -1639,7 +1556,7 @@ function boot() {
 
         // gallery artwork
         {
-            const pav = places.find((p) => p.kind === "pavilion"),
+            const pav = places.find((p) => p.kind === "capsule"),
                 tl = new THREE.TextureLoader()
             tl.setCrossOrigin("anonymous")
             if (pav && o.images && o.images.length)
@@ -1777,222 +1694,45 @@ function boot() {
             birds.push(m)
         }
 
-        // ---------- the ship: a small hover-glider with two glowing engines
+        // ---------- Capsule Corp pod: round hull, blue cockpit, landing struts
         const ship = new THREE.Group()
         scene.add(ship)
         const shipBody = new THREE.Group()
         ship.add(shipBody)
-        const hullMat = new THREE.MeshPhysicalMaterial({
-            color: C("#f6f3ee"),
-            roughness: 0.28,
-            metalness: 0.05,
-            clearcoat: 0.8,
-            clearcoatRoughness: 0.2,
-        })
-        const canopyMat = new THREE.MeshPhysicalMaterial({
-            color: C("#18232c"),
-            roughness: 0.05,
-            metalness: 0.3,
-            clearcoat: 1,
-            emissive: C("#3b7f8a"),
-            emissiveIntensity: 0.12,
-        })
-        const thrMat = new THREE.MeshStandardMaterial({
-            color: C("#dffaf2"),
-            emissive: C(o.accent),
-            emissiveIntensity: 2.4,
-            roughness: 0.3,
-        })
-        let legs = null
+        const hullMat = new THREE.MeshPhysicalMaterial({ color: C("#f4f5eb"), roughness: .35, metalness: .05, clearcoat: .8 })
+        const canopyMat = new THREE.MeshPhysicalMaterial({ color: C("#1a74b8"), roughness: .13, metalness: .2, clearcoat: 1, emissive: C("#155f96"), emissiveIntensity: .25 })
+        const thrMat = new THREE.MeshStandardMaterial({ color: C("#d8f4ff"), emissive: C("#30b9ff"), emissiveIntensity: 2.4 })
         const navLights = []
+        let legs = new THREE.Group()
         {
-            // fuselage
-            const hull = mesh(new THREE.SphereGeometry(1, 36, 22), hullMat)
-            hull.scale.set(0.78, 0.42, 2.15)
-            shipBody.add(hull)
-            const belly = mesh(
-                new THREE.SphereGeometry(
-                    1,
-                    36,
-                    12,
-                    0,
-                    Math.PI * 2,
-                    Math.PI / 2,
-                    Math.PI / 2
-                ),
-                mats.accent
-            )
-            belly.scale.set(0.74, 0.3, 2.05)
-            belly.position.y = -0.05
-            shipBody.add(belly)
-            const canopy = mesh(
-                new THREE.SphereGeometry(
-                    1,
-                    30,
-                    16,
-                    0,
-                    Math.PI * 2,
-                    0,
-                    Math.PI / 2
-                ),
-                canopyMat
-            )
-            canopy.scale.set(0.46, 0.34, 1.0)
-            canopy.position.set(0, 0.22, 0.55)
-            shipBody.add(canopy)
-            // swept delta wings (two-tone: white with accent tips)
-            const wingShape = new THREE.Shape()
-            wingShape.moveTo(0, 0.55)
-            wingShape.lineTo(1.95, -0.95)
-            wingShape.lineTo(1.95, -1.3)
-            wingShape.lineTo(0, -1.25)
-            wingShape.lineTo(0, 0.55)
-            const wingGeo = new THREE.ExtrudeGeometry(wingShape, {
-                depth: 0.07,
-                bevelEnabled: true,
-                bevelThickness: 0.025,
-                bevelSize: 0.025,
-                bevelSegments: 2,
-            })
-            wingGeo.rotateX(Math.PI / 2)
-            wingGeo.translate(0, 0.0, 0)
-            const tipShape = new THREE.Shape()
-            tipShape.moveTo(1.45, -0.55)
-            tipShape.lineTo(1.97, -0.93)
-            tipShape.lineTo(1.97, -1.32)
-            tipShape.lineTo(1.45, -1.29)
-            tipShape.lineTo(1.45, -0.55)
-            const tipGeo = new THREE.ExtrudeGeometry(tipShape, {
-                depth: 0.085,
-                bevelEnabled: false,
-            })
-            tipGeo.rotateX(Math.PI / 2)
-            tipGeo.translate(0, 0.008, 0)
-            for (const s of [-1, 1]) {
-                const w = new THREE.Group()
-                w.scale.x = s
-                w.position.set(s * 0.45, -0.06, -0.2)
-                w.rotation.z = s * -0.08
-                shipBody.add(w)
-                w.add(mesh(wingGeo, hullMat))
-                w.add(mesh(tipGeo, mats.accent))
-                const nl = mesh(
-                    new THREE.SphereGeometry(0.06, 10, 8),
-                    new THREE.MeshStandardMaterial({
-                        color: C(s < 0 ? "#ff6b5e" : "#7dffb0"),
-                        emissive: C(s < 0 ? "#ff3b2e" : "#2bff8a"),
-                        emissiveIntensity: 2.5,
-                    }),
-                    1.97,
-                    0.0,
-                    -1.1,
-                    false
-                )
-                w.add(nl)
-                navLights.push(nl)
-                // engine pod under the wing root
-                const pod = new THREE.Group()
-                pod.position.set(s * 0.82, -0.18, -0.85)
-                shipBody.add(pod)
-                const body = mesh(
-                    new THREE.CylinderGeometry(0.24, 0.2, 1.35, 22),
-                    hullMat
-                )
-                body.rotation.x = Math.PI / 2
-                pod.add(body)
-                const cap = mesh(
-                    new THREE.SphereGeometry(
-                        0.24,
-                        20,
-                        12,
-                        0,
-                        Math.PI * 2,
-                        0,
-                        Math.PI / 2
-                    ),
-                    hullMat
-                )
-                cap.rotation.x = Math.PI / 2
-                cap.position.z = 0.67
-                pod.add(cap)
-                pod.add(
-                    mesh(
-                        new THREE.TorusGeometry(0.21, 0.05, 10, 24),
-                        mats.metal,
-                        0,
-                        0,
-                        -0.69
-                    )
-                )
-                const thr = mesh(
-                    new THREE.CircleGeometry(0.18, 20),
-                    thrMat,
-                    0,
-                    0,
-                    -0.7,
-                    false
-                )
-                thr.rotation.y = Math.PI
-                pod.add(thr)
-                glow(pod, 0, 0, -0.95, 1.5, o.accent, true)
-                // twin tail fins
-                const fin = mesh(
-                    RB(0.05, 0.5, 0.55, 0.025),
-                    mats.accent,
-                    s * 0.3,
-                    0.32,
-                    -1.78
-                )
-                fin.rotation.set(-0.45, 0, s * -0.4)
-                shipBody.add(fin)
+            const hull = mesh(new THREE.SphereGeometry(1, 32, 20), hullMat)
+            hull.scale.set(1.45, 1.05, 1.55); shipBody.add(hull)
+            const ring = mesh(new THREE.TorusGeometry(1.42, .11, 10, 40), theme.navy)
+            ring.rotation.x = Math.PI / 2; shipBody.add(ring)
+            const cockpit = mesh(new THREE.SphereGeometry(1, 24, 16), canopyMat, 0, .15, 1.04)
+            cockpit.scale.set(1.02, .76, .69); shipBody.add(cockpit)
+            const windowRim = mesh(new THREE.TorusGeometry(.9, .09, 10, 32), theme.gold, 0, .15, 1.43)
+            windowRim.scale.y = .82; shipBody.add(windowRim)
+            sign(shipBody, "CAPSULE", 1.35, .25, 0, .82, 1.08, "#17394d", "#f4f5eb")
+            sign(shipBody, "01", .5, .3, 0, -.62, 1.3, "#17394d", "#f4f5eb")
+            for (const side of [-1, 1]) {
+                const engine = mesh(new THREE.CylinderGeometry(.3, .37, 1.15, 18), theme.blue, side * 1.15, -.35, -.8)
+                engine.rotation.x = Math.PI / 2; shipBody.add(engine)
+                const exhaust = mesh(new THREE.CircleGeometry(.29, 18), thrMat, side * 1.15, -.35, -1.4, false)
+                exhaust.rotation.y = Math.PI; shipBody.add(exhaust)
+                glow(shipBody, side * 1.15, -.35, -1.55, 1.25, "#5bcaff", true)
+                const light = mesh(new THREE.SphereGeometry(.07, 10, 6), new THREE.MeshStandardMaterial({ color: C("#ffb23c"), emissive: C("#ff9400"), emissiveIntensity: 2 }), side * 1.4, .1, -.2, false)
+                shipBody.add(light); navLights.push(light)
             }
-            const beacon = mesh(
-                new THREE.SphereGeometry(0.06, 10, 8),
-                new THREE.MeshStandardMaterial({
-                    color: C("#ffffff"),
-                    emissive: C("#ffffff"),
-                    emissiveIntensity: 3,
-                }),
-                0,
-                0.45,
-                -0.5,
-                false
-            )
-            shipBody.add(beacon)
-            navLights.push(beacon)
-            legs = new THREE.Group()
             shipBody.add(legs)
-            for (const [x, z] of [
-                [-0.55, 0.9],
-                [0.55, 0.9],
-                [0, -1.15],
-            ]) {
-                legs.add(
-                    mesh(
-                        new THREE.CylinderGeometry(0.035, 0.035, 0.7, 6),
-                        mats.metal,
-                        x,
-                        -0.55,
-                        z
-                    )
-                )
-                legs.add(
-                    mesh(
-                        new THREE.CylinderGeometry(0.11, 0.11, 0.05, 10),
-                        mats.metal,
-                        x,
-                        -0.9,
-                        z
-                    )
-                )
+            for (const [x, z] of [[-.95, .65], [.95, .65], [0, -1]]) {
+                legs.add(cyl(.05, .07, .6, theme.navy, x, -.65, z, 8))
+                legs.add(cyl(.18, .21, .08, theme.navy, x, -.98, z, 12))
             }
-            legs.scale.y = 0.01
-            glow(shipBody, 0, -0.12, 2.15, 1.1, "#fff1c9", false)
-            shipBody.scale.setScalar(0.92)
-            ship.traverse((m) => {
-                if (m.isMesh) m.castShadow = true
-            })
+            legs.scale.y = .01
+            shipBody.scale.setScalar(.88)
         }
+
         const trail = []
         for (let i = 0; i < 14; i++) {
             const s = new THREE.Sprite(
@@ -2127,7 +1867,7 @@ function boot() {
             helpEl = doc.createElement("div")
             helpEl.className = "tp-help"
             helpEl.innerHTML = [
-                ["W A S D", "Fly the ship"],
+                ["W A S D", "Fly the capsule"],
                 ["Shift", "Faster"],
                 ["Click", "Fly to a spot or a building"],
                 ["Drag", "Look around"],
@@ -2143,8 +1883,8 @@ function boot() {
             tip = doc.createElement("div")
             tip.className = "tp-tip"
             tip.textContent = coarse
-                ? "Tap a building to fly there"
-                : "Click a building to fly there · or steer with W A S D"
+                ? "Tap a landmark to fly there"
+                : "Click a landmark to fly there · or steer with W A S D"
             ui.appendChild(tip)
         }
         const loader = doc.createElement("div")
@@ -2248,10 +1988,8 @@ function boot() {
             }
         }
         function resumeAudio() {
-            if (!audio || state.destroyed || audio.ctx.state !== "suspended")
-                return
-            // Autoplay may wait for a gesture, and a React remount can close
-            // the context while resume is pending. Retry on the next gesture.
+            if (!audio || state.destroyed || audio.ctx.state !== "suspended") return
+            // Autoplay can wait for a gesture; a remount can cancel a pending resume.
             void audio.ctx.resume().catch(() => {})
         }
         function setSound(on) {
@@ -2316,7 +2054,7 @@ function boot() {
             start()
             if (
                 pilot.key === key &&
-                (pilot.mode === "goto" || pilot.mode === "land")
+                (pilot.mode === "goto" || pilot.mode === "land" || pilot.mode === "takeoff")
             ) {
                 quickLand(p)
                 return
@@ -2547,8 +2285,11 @@ function boot() {
                 e.preventDefault()
                 if (!e.code.startsWith("Shift")) {
                     if (state.docked) close()
-                    else if (pilot.mode !== "takeoff")
+                    else if (pilot.mode !== "takeoff") {
+                        const previous = pilot.key
                         pilot = { mode: "manual" }
+                        if (previous) emit("leave", previous)
+                    }
                     setMode("chase")
                 }
             }
@@ -2569,7 +2310,19 @@ function boot() {
             else if (d.type === "close") close()
             else if (d.type === "night") setNight(d.on)
             else if (d.type === "sound") setSound(d.on)
-            else if (d.type === "overview") setMode("overview")
+            else if (d.type === "overview") {
+                // Returning to the map cancels a pending destination, while
+                // allowing a pod already on a raised pad to finish taking off.
+                if (!state.docked && pilot.key) {
+                    const previous = pilot.key
+                    if (pilot.mode === "takeoff") {
+                        pilot.next = "hover"
+                        pilot.key = null
+                    } else pilot = { mode: "hover" }
+                    emit("leave", previous)
+                }
+                setMode("overview")
+            }
             else if (d.type === "enter") enter(d.sound)
         }
         win.addEventListener(EVT + ":command", onCmd)
@@ -2644,7 +2397,7 @@ function boot() {
             const vHalf = (camera.fov * Math.PI) / 360,
                 hHalf = Math.atan(Math.tan(vHalf) * camera.aspect)
             const prevFit = cam.fitDist
-            cam.fitDist = (R * 1.2) / Math.sin(Math.min(vHalf, hHalf))
+            cam.fitDist = (R * 1.42) / Math.sin(Math.min(vHalf, hHalf))
             if (Math.abs(cam.ovDist - prevFit) < 1) cam.ovDist = cam.fitDist
             if (composer) {
                 composer.setPixelRatio(dpr)
@@ -2887,7 +2640,7 @@ function boot() {
                 tr.life = 1
                 tr.s.visible = true
                 shipBody.localToWorld(
-                    tr.s.position.set((trailI % 2 ? 1 : -1) * 0.82, -0.18, -1.7)
+                    tr.s.position.set((trailI % 2 ? 1 : -1) * 1.15, -0.35, -1.5)
                 )
             }
             trail.forEach((t) => {
@@ -3537,8 +3290,7 @@ function boot() {
                 win.removeEventListener(EVT + ":command", onCmd)
                 win.removeEventListener(EVT, onHash)
                 win.removeEventListener("popstate", onPop)
-                if (audio && audio.ctx.state !== "closed")
-                    void audio.ctx.close().catch(() => {})
+                if (audio && audio.ctx.state !== "closed") void audio.ctx.close().catch(() => {})
                 scene.traverse((m) => {
                     if (m.geometry) m.geometry.dispose()
                     if (m.material)
@@ -3565,27 +3317,22 @@ function boot() {
     return createTinyPlanet
 }
 
-export default function TinyPlanet(inputProps) {
-    const props = { ...TINY_PLANET_DEFAULTS, ...inputProps }
+export default function DragonBallGlobe(inputProps) {
+    const props = { ...GLOBE_DEFAULTS, ...inputProps }
     const ref = useRef(null)
     const [err, setErr] = useState(null)
     const [ready, setReady] = useState(false)
     const images = [props.image1, props.image2, props.image3]
         .map((i) => (i && (i.src || i)) || null)
         .filter(Boolean)
-    const places = [
-        { key: "about", label: props.aboutLabel, title: props.aboutTitle },
-        { key: "work", label: props.workLabel, title: props.workTitle },
-        {
-            key: "journal",
-            label: props.journalLabel,
-            title: props.journalTitle,
-        },
-        {
-            key: "contact",
-            label: props.contactLabel,
-            title: props.contactTitle,
-        },
+    const places = props.destinations || [
+        { key: "home", label: "Home", title: "Kami's Lookout" },
+        { key: "about", label: "About", title: "Kame House" },
+        { key: "projects", label: "Projects", title: "Capsule Corp" },
+        { key: "experience", label: "Experience", title: "Red Ribbon Lab" },
+        { key: "skills", label: "Skills", title: "Korin Tower" },
+        { key: "journal", label: "Journal", title: "Mountain Village" },
+        { key: "contact", label: "Contact", title: "World Tournament" },
     ]
     const sig = JSON.stringify([
         images,
@@ -3622,7 +3369,7 @@ export default function TinyPlanet(inputProps) {
                         sound: props.sound,
                         interactive: true,
                         hint: true,
-                        font: "500 14px 'General Sans', 'Inter', system-ui, sans-serif",
+                        font: "600 12px system-ui, sans-serif",
                         loaderTitle: props.loaderTitle,
                         loaderSubtitle: props.loaderSubtitle,
                         loaderMark: props.loaderMark,
@@ -3757,22 +3504,22 @@ export default function TinyPlanet(inputProps) {
     )
 }
 
-const TINY_PLANET_DEFAULTS = {
-    accent: "#17806D",
-    ink: "#141619",
+const GLOBE_DEFAULTS = {
+    accent: "#1976D2",
+    ink: "#101B2D",
     timeOfDay: "auto",
     controls: true,
     labels: true,
     sound: true,
-    loaderTitle: "Ren Okada",
-    loaderSubtitle: "Architect · Lisbon",
+    loaderTitle: "ANIRUDDHA GHARAT",
+    loaderSubtitle: "Creative Developer · Earth Portfolio",
     loaderMark: true,
-    aboutLabel: "Studio",
-    aboutTitle: "House",
+    aboutLabel: "About",
+    aboutTitle: "Kame House",
     workLabel: "Projects",
-    workTitle: "Pavilion",
+    workTitle: "Capsule Corp",
     journalLabel: "Journal",
-    journalTitle: "Archive",
+    journalTitle: "Mountain Village",
     contactLabel: "Contact",
-    contactTitle: "Observatory",
+    contactTitle: "World Tournament",
 }

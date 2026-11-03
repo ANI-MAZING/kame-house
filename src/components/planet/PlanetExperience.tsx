@@ -1,70 +1,83 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import { useEffect, useState } from "react";
 import PlanetLoader from "./PlanetLoader";
-import { portfolio } from "@/lib/portfolio";
+import DragonBall from "./DragonBall";
+import { portfolio, type Destination } from "@/lib/portfolio";
 import { commandPlanet } from "@/lib/planet-events";
 
-// WebGL, audio, and the simulation need the browser. The loader renders immediately.
-const TinyPlanet = dynamic(() => import("./TinyPlanet"), { ssr: false });
+const DragonBallGlobe = dynamic(() => import("./DragonBallGlobe"), { ssr: false });
+const destinations = portfolio.destinations.map(({ key, label, building }) => ({ key, label, title: building }));
 
 export default function PlanetExperience() {
+  const [active, setActive] = useState<Destination | null>(null);
+  const [traveling, setTraveling] = useState(false);
+  const [visited, setVisited] = useState<Destination[]>([]);
+
+  useEffect(() => {
+    const onPlanet = (event: Event) => {
+      const { type, key } = (event as CustomEvent<{ type: string; key: Destination }>).detail;
+      if (type === "visit" || type === "arrive") {
+        setActive(key);
+        setTraveling(type === "visit");
+      }
+      if (type === "arrive") setVisited((previous) => previous.includes(key) ? previous : [...previous, key]);
+      if (type === "leave") { setActive(null); setTraveling(false); }
+    };
+    window.addEventListener("planet", onPlanet);
+    return () => window.removeEventListener("planet", onPlanet);
+  }, []);
+
+  const destination = portfolio.destinations.find(({ key }) => key === active);
+  function overview() {
+    commandPlanet({ type: "close" });
+    commandPlanet({ type: "overview" });
+    setActive(null);
+    setTraveling(false);
+  }
+
   return (
-    <main>
-      <TinyPlanet
-        accent={portfolio.accent}
-        ink={portfolio.ink}
-        loaderTitle={portfolio.name}
-        loaderSubtitle={portfolio.subtitle}
-        aboutLabel={portfolio.destinations[0].label}
-        aboutTitle={portfolio.destinations[0].building}
-        workLabel={portfolio.destinations[1].label}
-        workTitle={portfolio.destinations[1].building}
-        journalLabel={portfolio.destinations[2].label}
-        journalTitle={portfolio.destinations[2].building}
-        contactLabel={portfolio.destinations[3].label}
-        contactTitle={portfolio.destinations[3].building}
-      />
-      <header className="portfolio-header">
-        <a
-          className="identity"
-          href="#"
-          aria-label={`${portfolio.name} — planet overview`}
-          onClick={(event) => {
-            event.preventDefault();
-            commandPlanet({ type: "close" });
-            commandPlanet({ type: "overview" });
-          }}
-        >
-          <span>{portfolio.name}</span>
-          <small>{portfolio.subtitle}</small>
-        </a>
-        <nav aria-label="Planet destinations">
-          {portfolio.destinations.map(({ key, label }) => (
-            <button
-              key={key}
-              type="button"
-              onClick={() => commandPlanet({ type: "visit", key })}
-            >
-              {label}
-            </button>
-          ))}
-        </nav>
+    <main className="dragon-world">
+      <div className="planet-stage">
+        <DragonBallGlobe destinations={destinations} accent={portfolio.accent} ink={portfolio.ink}
+          timeOfDay="day" loaderTitle={portfolio.name} loaderSubtitle={portfolio.subtitle} />
+      </div>
+      <header className="world-header">
+        <button className="identity" type="button" onClick={overview} aria-label="Aniruddha Gharat — planet overview">
+          <span className="brand-ball"><DragonBall /></span>
+          <span className="identity-copy"><span className="eyebrow">A CREATIVE DEVELOPER’S WORLD</span><strong>ANIRUDDHA GHARAT<span className="name-dot">.</span></strong></span>
+        </button>
+        <div className="world-title"><span>EARTH PORTFOLIO / VOL. 01</span><p>A little world.<br /><b>A big adventure.</b></p></div>
       </header>
-      <PlanetLoader
-        title={portfolio.name}
-        subtitle={portfolio.subtitle}
-        sheet={portfolio.sheet}
-        coords={portfolio.coordinates}
-        accent={portfolio.accent}
-        ink={portfolio.ink}
-        paper={portfolio.paper}
-      />
-      <noscript>
-        <div className="javascript-notice">
-          This interactive planet needs JavaScript to render the 3D world.
-        </div>
-      </noscript>
+      <nav className="destination-nav" aria-label="Dragon Ball destinations">
+        {portfolio.destinations.map(({ key, label, building }, i) => (
+          <button key={key} type="button" aria-pressed={active === key} className={visited.includes(key) ? "is-visited" : ""}
+            onClick={() => commandPlanet({ type: "visit", key })}>
+            <span className="nav-ball"><DragonBall stars={i + 1} /></span>
+            <span className="destination-copy"><strong>{label}</strong><small>{building}</small></span>
+            <span className="visited-dot" aria-label={visited.includes(key) ? "Visited" : "Unvisited"} />
+          </button>
+        ))}
+      </nav>
+      <aside className="scouter" aria-live="polite" aria-atomic="true">
+        <span className="scouter-icon" aria-hidden="true"><i /><i /><i /><b /></span>
+        <span><small>{traveling ? "AUTOPILOT ENGAGED" : destination ? "LANDING COMPLETE" : "DRAGON RADAR / ONLINE"}</small>
+          <strong>{destination?.building ?? "Seven places. Your adventure."}</strong></span>
+        {destination ? <button type="button" onClick={overview} aria-label="Leave destination and return to planet overview">↗</button>
+          : <span className="signal-count">{visited.length}<span>/07</span></span>}
+      </aside>
+      <footer className="world-footer">
+        <span><i /> PLANET EARTH <span className="footer-divider">/</span> CAPSULE CORP. FLIGHT SYSTEM</span>
+        <span className="desktop-hint">WASD TO FLY <span className="footer-divider">·</span> DRAG TO ORBIT <span className="footer-divider">·</span> SCROLL TO ZOOM</span>
+        <span className="touch-hint">TAP A LANDMARK TO EXPLORE</span>
+      </footer>
+      <PlanetLoader title="ANIRUDDHA GHARAT" subtitle="Creative Developer · A Dragon Ball adventure"
+        sheet={portfolio.sheet} coords={portfolio.coordinates} scale="SEVEN DESTINATIONS / FREE FLIGHT"
+        diameter="PLANET 07 — EARTH" loadingLabel="Scanning for Dragon Balls" readyLabel="All signals acquired"
+        enterLabel="Begin the adventure" hint="Drag to rotate the radar" soundLabel="Ambient sound"
+        accent={portfolio.accent} ink={portfolio.ink} paper={portfolio.paper} />
+      <noscript><div className="javascript-notice">Enable JavaScript to explore this Dragon Ball world.</div></noscript>
     </main>
   );
 }

@@ -74,7 +74,7 @@ export default function PlanetLoader(inputProps) {
         try {
             S.quick =
                 sessionStorage.getItem("planet-seen") === "1" ||
-                /^#(about|work|journal|contact)$/.test(location.hash)
+                /^#(home|about|projects|experience|skills|journal|contact)$/.test(location.hash)
         } catch (e) {}
         try {
             setSound(localStorage.getItem("planet-sound") === "1")
@@ -260,6 +260,9 @@ export default function PlanetLoader(inputProps) {
             [2.1, -0.15],
             [3.6, 0.5],
             [5.0, -0.4],
+            [1.3, -0.55],
+            [4.2, 0.1],
+            [5.8, 0.6],
         ]
         const N = 72
         function strokeLine(pts, reveal, R, cx, cy, a) {
@@ -422,7 +425,7 @@ export default function PlanetLoader(inputProps) {
             ctx.textAlign = "left"
             ctx.textBaseline = "middle"
             places.forEach(([lo, la], i) => {
-                const show = clamp((p - 0.55 - i * 0.08) / 0.15, 0, 1)
+                const show = clamp((p - 0.48 - i * 0.055) / 0.15, 0, 1)
                 if (show <= 0) return
                 project(
                     Math.cos(lo) * Math.cos(la),

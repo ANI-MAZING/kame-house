@@ -4,9 +4,9 @@ import { portfolio } from "@/lib/portfolio";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: `${portfolio.name} — Tiny Planet Portfolio`,
+  title: `${portfolio.name} — Earth Portfolio`,
   description:
-    "Explore a miniature 3D world. Fly a little ship between the studio, projects, journal, and observatory.",
+    "A little world. A big adventure. Explore Aniruddha Gharat’s Dragon Ball inspired portfolio in a Capsule Corp pod.",
 };
 
 export const viewport: Viewport = {
