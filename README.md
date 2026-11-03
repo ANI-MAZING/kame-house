@@ -38,20 +38,21 @@ The supplied `DragonBall_Portfolio_Globe.tsx` is the base for `src/components/pl
 ## Controls
 
 - WASD or arrow keys: fly Nimbus, taking over immediately from landing or autopilot. Shift: faster.
-- Click/tap a landmark, or its floating label: fly there and land.
-- Click the same destination again during flight: land immediately.
+- Click/tap a landmark or a navigation item: fly near that section and hover.
+- When nearby, press Enter or click/tap the landing prompt to approach the pad and land. Arrival requires this explicit action; deep links still open the selected landing.
 - Drag: orbit the planet, look around while flying, or orbit a landed destination.
 - Scroll/pinch: zoom, including while landed.
 - Escape: take off. The globe control returns to the overview.
 - The small transparent vertical controls at the lower left show keyboard help, change the view, toggle day/night, and enable ambient synthesized sound.
 - URL hashes support direct links and browser history: `#home`, `#about`, `#projects`, `#experience`, `#skills`, `#journal`, `#contact`.
 
-The world fills the viewport without a navigation bar, footer, or landing-status capsule. Landmark labels provide navigation; the help control also links to model credits.
+A blue Dragon Ball header follows the supplied reference, with the turtle emblem, yellow brush-shaped active tab, seven section links, and a “Talk to me” Contact shortcut. The footer remains removed. Floating labels, hover tooltips, rings, and gold hover tint are replaced by one solid nearby landing button. The help control links to model credits.
 
 ## Customize
 
 - `src/lib/portfolio.ts`: identity, colors, destination labels.
-- `src/components/planet/PlanetExperience.tsx`: fullscreen world and intro loader.
+- `src/components/planet/PlanetExperience.tsx`: world, navigation, and intro loader.
+- `src/components/planet/WorldNavigation.tsx`: reference-inspired header and scene navigation.
 - `src/components/planet/DragonBallGlobe.tsx`: world assembly, lighting, terrain, and flight simulation.
 - `src/components/planet/LandmarkModels.ts`: model normalization, material fitting, asynchronous loading, and disposal.
 - `src/lib/landmarks.ts`: landmark mapping, scale, orientation, foundations, landing pads, and framing.
@@ -92,3 +93,5 @@ Opaque landmarks, terrain, and vegetation share a three-band cel ramp. Saturated
 Destination picking uses cached model bounds rather than triangle-by-triangle raycasts, with Earth occlusion. Focused scene controls also accept flight keys; focus loss clears held input. The landed camera supports drag and zoom. Generic boats and wind turbines are replaced with ochre, green-topped rock formations. A lightweight ink-edge pass replaces the multi-tap blur.
 
 Interaction regression checks (Node.js 22.18+ for native TypeScript loading): `node --test tests/landmark-interaction.test.mjs`.
+
+The landing prompt uses physical 3D distance to each pad, with a small exit margin to prevent flicker. Flying beneath Dende’s Lookout does not qualify as being near its deck. The prompt hides during landing, while docked, in overview, and when leaving the area. Orbital cloud shells, atmospheric wash, halo/glow sprites, vignette, and film grain have been removed; the sky, cel materials, and subtle ink edges remain.

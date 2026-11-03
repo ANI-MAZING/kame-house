@@ -2,7 +2,7 @@
 "use client"
 
 /* Dragon Ball — Earth Portfolio: a procedural Three.js world for Next.js.
-   Fly Kid Goku on Nimbus with W A S D, or click a building to land on its pad.
+   Fly Kid Goku on Nimbus with W A S D, or choose a section, then press Enter nearby to land on its pad.
    Events: window "planet" {type,key}; commands: window "planet:command" {type:"visit",key} | {type:"close"} */
 import { useEffect, useRef, useState } from "react"
 import { KIT } from "./PlanetKit.tsx"
@@ -10,7 +10,7 @@ import { createNimbusCloud } from "./NimbusCloud"
 import { landmarks, landmarkSource, nominalLandmarkHeight } from "@/lib/landmarks"
 import { loadLandmarkModel } from "./LandmarkModels"
 import { createCelRamp } from "./AnimeStyle"
-import { landmarkBounds, pickLandmark } from "./LandmarkInteraction"
+import { landmarkBounds, pickLandmark, nearbyLandmark } from "./LandmarkInteraction"
 
 const ADDONS = [
     "postprocessing/EffectComposer",
@@ -331,7 +331,6 @@ function boot() {
         renderer.domElement.style.cursor = "grab"
         root.appendChild(renderer.domElement)
         const scene = new THREE.Scene()
-        scene.fog = new THREE.FogExp2(C("#8fd8f4"), .0035)
         const celRamp = createCelRamp(THREE)
         const camera = new THREE.PerspectiveCamera(38, 1, 0.5, 3000)
         const uTime = { value: 0 }
@@ -391,33 +390,6 @@ function boot() {
         })
         const stars = new THREE.Points(starGeo, starMat)
         scene.add(stars)
-        const haloTex = (() => {
-            const cv = doc.createElement("canvas")
-            cv.width = cv.height = 256
-            const x = cv.getContext("2d")
-            const gr = x.createRadialGradient(128, 128, 60, 128, 128, 128)
-            gr.addColorStop(0, "rgba(255,255,255,0.85)")
-            gr.addColorStop(0.35, "rgba(255,255,255,0.35)")
-            gr.addColorStop(1, "rgba(255,255,255,0)")
-            x.fillStyle = gr
-            x.fillRect(0, 0, 256, 256)
-            const t = new THREE.CanvasTexture(cv)
-            t.colorSpace = THREE.SRGBColorSpace
-            return t
-        })()
-        const halo = new THREE.Sprite(
-            new THREE.SpriteMaterial({
-                map: haloTex,
-                color: PAL.day.halo.clone(),
-                transparent: true,
-                depthWrite: false,
-                opacity: 0.75,
-            })
-        )
-        halo.scale.setScalar(R * 3.4)
-        halo.renderOrder = -1
-        scene.add(halo)
-
         // ---------- lights
         const hemi = new THREE.HemisphereLight(
             PAL.day.hemiSky.clone(),
@@ -709,38 +681,6 @@ function boot() {
             parent.add(g)
             return g
         }
-        const glowTex = (() => {
-            const cv = doc.createElement("canvas")
-            cv.width = cv.height = 64
-            const x = cv.getContext("2d")
-            const gr = x.createRadialGradient(32, 32, 0, 32, 32, 32)
-            gr.addColorStop(0, "rgba(255,255,255,1)")
-            gr.addColorStop(0.3, "rgba(255,255,255,.45)")
-            gr.addColorStop(1, "rgba(255,255,255,0)")
-            x.fillStyle = gr
-            x.fillRect(0, 0, 64, 64)
-            return new THREE.CanvasTexture(cv)
-        })()
-        const glows = []
-        const glow = (parent, x, y, z, s, color, always = false) => {
-            const sp = new THREE.Sprite(
-                new THREE.SpriteMaterial({
-                    map: glowTex,
-                    color: C(color),
-                    transparent: true,
-                    depthWrite: false,
-                    blending: THREE.AdditiveBlending,
-                    opacity: 0,
-                })
-            )
-            sp.position.set(x, y, z)
-            sp.scale.setScalar(s)
-            sp.userData.always = always
-            parent.add(sp)
-            glows.push(sp)
-            return sp
-        }
-
         // instanced vegetation with a gentle wind sway
         const vcMat = new THREE.MeshToonMaterial({
             vertexColors: true,
@@ -903,11 +843,6 @@ function boot() {
                 for (const y of [.12, spec.lift * .48, spec.lift - .1])
                     g.add(cyl(.31, .31, .12, goldMat, 0, y, 0, 16))
             }
-            const beaconMat = new THREE.MeshBasicMaterial({ color: C("#ffc84a"), transparent: true, opacity: 0, depthWrite: false })
-            p.beacon = mesh(new THREE.TorusGeometry(spec.footprint * .47, .045, 6, 64), beaconMat, 0, spec.foundation === "floating" ? spec.lift + 7 : .15, 0, false)
-            p.beacon.rotation.x = Math.PI / 2
-            p.beacon.visible = false
-            g.add(p.beacon)
             g.userData.place = p
             p.group = g
             placeGroups.push(g)
@@ -947,7 +882,6 @@ function boot() {
                     )
                 )
             }
-            glow(pad, 0, 0.4, 0, 3.4, o.accent)
             updatePad(p)
             const loader = new D.GLTFLoader().setMeshoptDecoder(D.MeshoptDecoder)
             landmarkHandles.push(loadLandmarkModel({
@@ -957,16 +891,6 @@ function boot() {
                     if (state.destroyed) return
                     p.height = height
                     p.hitBounds = landmarkBounds(THREE, model, g)
-                    p.hoverMaterials = []
-                    const seenMaterials = new Set()
-                    model.traverse((part) => {
-                        if (!part.isMesh) return
-                        for (const material of (Array.isArray(part.material) ? part.material : [part.material])) {
-                            if (!material.emissive || seenMaterials.has(material)) continue
-                            seenMaterials.add(material)
-                            p.hoverMaterials.push({ material, color: material.emissive.clone(), intensity: material.emissiveIntensity })
-                        }
-                    })
                     const origin = g.localToWorld(new THREE.Vector3(spec.pad[0], height + 20, spec.pad[1]))
                     const down = p.dir.clone().negate()
                     const surfaces = p.foundation ? [model, p.foundation] : [model]
@@ -1447,68 +1371,7 @@ function boot() {
                 })
         }
 
-        // ---------- clouds: soft rounded puffs drifting on two shells
-        const puffMat = new THREE.MeshStandardMaterial({
-            color: C("#ffffff"),
-            emissive: C("#d8cfe8"),
-            emissiveIntensity: 0.35,
-            roughness: 1,
-            transparent: true,
-            opacity: 1,
-        })
-        const cloudShells = []
-        for (let shell = 0; shell < 2; shell++) {
-            const grp = new THREE.Group()
-            grp.rotation.set(shell ? 0.5 : -0.2, 0, shell ? 0.3 : -0.4)
-            planet.add(grp)
-            const cr = rng(40 + shell),
-                n = hiQ ? 11 : 8,
-                puffs = []
-            for (let c = 0; c < n; c++) {
-                const u = (cr() * 2 - 1) * 0.75,
-                    a = cr() * Math.PI * 2,
-                    s = Math.sqrt(1 - u * u),
-                    d = new THREE.Vector3(Math.cos(a) * s, u, Math.sin(a) * s)
-                const rr = R + 11 + cr() * 2.5 + shell * 2.5,
-                    k = 4 + Math.floor(cr() * 4)
-                for (let j = 0; j < k; j++)
-                    puffs.push({
-                        d,
-                        rr,
-                        off: new THREE.Vector3(
-                            (cr() - 0.5) * 3.6,
-                            (cr() - 0.3) * 0.7,
-                            (cr() - 0.5) * 2.2
-                        ),
-                        s: 0.8 + cr() * 1.1,
-                    })
-            }
-            const inst = new THREE.InstancedMesh(
-                new THREE.IcosahedronGeometry(1, 3),
-                puffMat,
-                puffs.length
-            )
-            const dm = new THREE.Object3D(),
-                q = new THREE.Quaternion()
-            puffs.forEach((p, i) => {
-                q.setFromUnitVectors(up, p.d)
-                dm.position
-                    .copy(p.d)
-                    .multiplyScalar(p.rr)
-                    .add(p.off.clone().applyQuaternion(q))
-                dm.quaternion.copy(q)
-                dm.scale.set(p.s * 1.25, p.s * 0.72, p.s)
-                dm.updateMatrix()
-                inst.setMatrixAt(i, dm.matrix)
-            })
-            inst.castShadow = true
-            inst.frustumCulled = false
-            grp.add(inst)
-            cloudShells.push({
-                grp,
-                sp: (shell ? -1 : 1) * (0.01 + shell * 0.006),
-            })
-        }
+        // ---------- distant moon and birds
         const moonPivot = new THREE.Group()
         moonPivot.rotation.z = 0.35
         scene.add(moonPivot)
@@ -1678,10 +1541,7 @@ function boot() {
             o.ink
         root.appendChild(ui)
         const css = doc.createElement("style")
-        css.textContent = `.tp-pill{position:absolute;left:0;top:0;border:0;font:inherit;color:inherit;padding:7px 14px 7px 8px;border-radius:999px;background:${o.plate};backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 6px 24px rgba(20,22,25,.12);white-space:nowrap;pointer-events:auto;cursor:pointer;display:flex;gap:8px;align-items:center;letter-spacing:-.01em;transition:opacity .4s}
-.tp-pill i{display:grid;place-items:center;width:20px;height:20px;border-radius:99px;background:${o.accent};color:#fff;font:600 10px/1 'Inter',system-ui;font-style:normal}
-.tp-pill b{font-weight:500;opacity:.55}
-.tp-pill:focus-visible,.tp-btn:focus-visible{outline:2px solid ${o.accent};outline-offset:2px}
+        css.textContent = `.tp-btn:focus-visible{outline:2px solid ${o.accent};outline-offset:2px}
 .tp-ctrl{position:absolute;left:24px;bottom:24px;display:flex;gap:8px;pointer-events:auto;transition:opacity .35s}
 .tp-btn{width:42px;height:42px;border-radius:12px;border:0;background:${o.plate};backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 6px 24px rgba(20,22,25,.12);display:grid;place-items:center;cursor:pointer;color:${o.ink}}
 .tp-btn svg{width:18px;height:18px}
@@ -1696,79 +1556,47 @@ function boot() {
 .tp-load-b{position:relative;width:180px;height:2px;margin-top:12px;background:rgba(20,22,25,.1);border-radius:2px;overflow:hidden}
 .tp-load-b i{position:absolute;left:0;top:0;bottom:0;width:0;background:${o.accent};transition:width .35s}`
         ui.appendChild(css)
-        const destinationHint = doc.createElement("div")
-        destinationHint.className = "tp-destination-hint"
-        destinationHint.hidden = true
-        destinationHint.setAttribute("aria-hidden", "true")
-        ui.appendChild(destinationHint)
-        let hovered = null, pointerPosition = null, hoverTick = 0
-        function setHovered(p) {
-            if (hovered === p) {
-                destinationHint.hidden = !p || !pointerPosition
-                return
-            }
-            if (hovered) {
-                for (const item of hovered.hoverMaterials || []) {
-                    item.material.emissive.copy(item.color)
-                    item.material.emissiveIntensity = item.intensity
+        const landPrompt = doc.createElement("button")
+        landPrompt.type = "button"
+        landPrompt.className = "tp-land-prompt"
+        landPrompt.hidden = true
+        landPrompt.setAttribute("aria-keyshortcuts", "Enter")
+        landPrompt.addEventListener("pointerdown", e => e.stopPropagation())
+        landPrompt.addEventListener("click", e => { e.stopPropagation(); landNearby() })
+        ui.appendChild(landPrompt)
+        let nearby = null
+        function updateNearby() {
+            const eligible = entered && !state.docked && state.mode === "chase" && pilot.mode !== "land" && !pilot.landing
+            const next = eligible ? nearbyLandmark(ship.position, places.filter(p => p.assetState === "ready"), nearby?.key) : null
+            if (next !== nearby) {
+                nearby = next
+                root.dataset.nearby = nearby?.key || ""
+                landPrompt.hidden = !nearby
+                landPrompt.replaceChildren()
+                if (nearby) {
+                    const title = doc.createElement("small"), action = doc.createElement("span")
+                    title.textContent = nearby.title
+                    action.textContent = coarse ? `Tap to land at ${nearby.label}` : `Press Enter to land at ${nearby.label}`
+                    landPrompt.append(title, action)
+                    landPrompt.setAttribute("aria-label", `Land at ${nearby.label} · ${nearby.title}`)
                 }
             }
-            hovered = p
-            root.dataset.hovered = p?.key || ""
-            renderer.domElement.style.cursor = p ? "pointer" : pointers?.size ? "grabbing" : "grab"
-            for (let i = 0; i < labelEls.length; i++) labelEls[i].classList.toggle("is-hover", places[i] === p)
-            if (p) {
-                for (const item of p.hoverMaterials || []) {
-                    item.material.emissive.copy(item.color).lerp(C("#ffb82e"), .18)
-                    item.material.emissiveIntensity = Math.max(.22, item.intensity)
-                }
-                destinationHint.replaceChildren()
-                const title = doc.createElement("strong"), action = doc.createElement("span")
-                title.textContent = `${p.label} · ${p.title}`
-                action.textContent = state.docked === p.key ? "You’re here · drag to look around" : "Click to fly & land ↗"
-                destinationHint.append(title, action)
-            }
-            destinationHint.hidden = !p || !pointerPosition
         }
-        function updateHover(dt) {
-            hoverTick += dt
-            if (pointerPosition && !pointers.size && entered && hoverTick >= .06) {
-                hoverTick = 0
-                const rect = renderer.domElement.getBoundingClientRect()
-                ndc.set((pointerPosition.x - rect.left) / rect.width * 2 - 1, -(pointerPosition.y - rect.top) / rect.height * 2 + 1)
-                ray.setFromCamera(ndc, camera)
-                setHovered(pickLandmark(THREE, ray.ray, places, R + .1))
-                destinationHint.hidden = !hovered
-                destinationHint.style.left = `${clamp(pointerPosition.x - rect.left + 16, 12, W - Math.min(250, W - 24))}px`
-                destinationHint.style.top = `${clamp(pointerPosition.y - rect.top + 20, 12, Hh - 65)}px`
-            }
-            for (const p of places) {
-                const active = hovered === p
-                p.beacon.material.opacity = damp(p.beacon.material.opacity, active ? .85 : 0, 14, dt)
-                p.beacon.visible = p.beacon.material.opacity > .015
-                const pulse = active && !reduced ? 1 + Math.sin(uTime.value * 3) * .015 : 1
-                p.beacon.scale.setScalar(pulse)
-            }
+        function landNearby() {
+            if (!nearby || state.docked || pilot.landing || pilot.mode === "land") return
+            const p = nearby
+            start()
+            keys.clear()
+            sp.landed = false
+            cam.yawT = 0
+            cam.pitchT = 0
+            cam.zoomT = 1
+            pilot = { mode: "goto", key: p.key, target: p.padDir.clone(), landing: true, t: 0 }
+            setMode("chase")
+            emit("visit", p.key)
+            root.focus({ preventScroll: true })
+            updateNearby()
         }
-        const labelEls = places.map((p, i) => {
-            const el = doc.createElement("button")
-            el.type = "button"
-            el.className = "tp-pill"
-            el.innerHTML = `<i>${String(i + 1).padStart(2, "0")}</i><span>${p.label}</span><b>${p.title}</b><em>Fly & land ↗</em>`
-            el.title = `Fly to ${p.label} · ${p.title}`
-            el.addEventListener("pointerenter", () => { pointerPosition = null; setHovered(p) })
-            el.addEventListener("pointerleave", () => setHovered(null))
-            el.addEventListener("focus", () => { pointerPosition = null; setHovered(p) })
-            el.addEventListener("blur", () => setHovered(null))
-            el.setAttribute("aria-label", "Fly to " + p.label)
-            el.addEventListener("pointerdown", (e) => e.stopPropagation())
-            el.addEventListener("click", (e) => {
-                e.stopPropagation()
-                visit(p.key)
-            })
-            if (o.labels) ui.appendChild(el)
-            return el
-        })
         const icons = {
             keys: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><path d="M7 10h.01M11 10h.01M15 10h.01M8 14h8"/></svg>',
             moon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>',
@@ -1824,14 +1652,16 @@ function boot() {
             helpEl.setAttribute("aria-hidden", "true")
             helpEl.inert = true
             helpEl.innerHTML = (coarse ? [
-                ["Tap", "Fly to a landmark"],
+                ["Tap", "Fly near a landmark"],
+                ["Land", "Tap the nearby landing button"],
                 ["Drag", "Look around"],
                 ["Pinch", "Zoom"],
                 ["Globe", "Take off / planet view"],
             ] : [
                 ["W A S D", "Fly Nimbus"],
                 ["Shift", "Faster"],
-                ["Click", "Fly to a spot or a building"],
+                ["Click", "Fly near a building"],
+                ["Enter", "Land at the nearby section"],
                 ["Drag", "Look around"],
                 ["Scroll", "Zoom out to the planet"],
                 ["Esc", "Take off again"],
@@ -2014,19 +1844,10 @@ function boot() {
             const p = places.find((x) => x.key === key)
             if (!p) return
             start()
-            pointerPosition = null
-            setHovered(null)
             root.focus({ preventScroll: true })
             cam.yawT = 0
             cam.pitchT = 0
             cam.zoomT = 1
-            if (
-                pilot.key === key &&
-                (pilot.mode === "goto" || pilot.mode === "land" || pilot.mode === "takeoff")
-            ) {
-                quickLand(p)
-                return
-            } // second click: land now
             if (state.docked === key) return
             if (state.docked && state.docked !== key) {
                 const prev = state.docked
@@ -2083,7 +1904,6 @@ function boot() {
             pilot = { mode: "manual" }
             if (previous) emit("leave", previous)
             setMode("chase")
-            setHovered(null)
             root.focus({ preventScroll: true })
         }
         function flyTo(dir) {
@@ -2135,20 +1955,13 @@ function boot() {
                 pinch0 = Math.hypot(a.x - b.x, a.y - b.y)
                 zoom0 = cam.zoomT
             }
-            pointerPosition = null
-            setHovered(null)
             renderer.domElement.style.cursor = "grabbing"
             root.setPointerCapture && root.setPointerCapture(e.pointerId)
             if (soundOn) resumeAudio()
         }
         const onMove = (e) => {
             const p = pointers.get(e.pointerId)
-            if (!p) {
-                if (!coarse && e.target === renderer.domElement) {
-                    pointerPosition = { x: e.clientX, y: e.clientY }
-                } else if (!e.target.closest?.(".tp-pill")) { pointerPosition = null; setHovered(null) }
-                return
-            }
+            if (!p) return
             const dx = e.clientX - p.x,
                 dy = e.clientY - p.y
             p.x = e.clientX
@@ -2177,7 +1990,6 @@ function boot() {
             renderer.domElement.style.cursor = "grab"
             if (!p || pointers.size > 0 || suppressClick) return
             if (dragged > 8) {
-                if (!coarse) pointerPosition = { x: e.clientX, y: e.clientY }
                 return
             }
             const r = renderer.domElement.getBoundingClientRect()
@@ -2238,6 +2050,12 @@ function boot() {
                 typing(e.target)
             )
                 return
+            if (e.code === "Enter" && !e.repeat && nearby &&
+                (!e.target?.closest?.("button,a") || e.target === landPrompt)) {
+                e.preventDefault()
+                landNearby()
+                return
+            }
             if (e.code === "Escape") {
                 if (state.docked) close()
                 if (helpEl) { helpEl.classList.remove("on"); helpEl.inert = true; helpEl.setAttribute("aria-hidden", "true") }
@@ -2269,9 +2087,8 @@ function boot() {
             }
         }
         const onKeyUp = (e) => keys.delete(e.code)
-        const onBlur = () => { keys.clear(); pointers.clear(); pointerPosition = null; setHovered(null) }
+        const onBlur = () => { keys.clear(); pointers.clear() }
         win.addEventListener("blur", onBlur)
-        root.addEventListener("pointerleave", () => { pointerPosition = null; setHovered(null) })
         root.addEventListener("pointerdown", onDown)
         root.addEventListener("pointermove", onMove)
         root.addEventListener("pointerup", onUp)
@@ -2304,28 +2121,14 @@ function boot() {
         }
         win.addEventListener(EVT + ":command", onCmd)
 
-        // ---------- post-processing (bloom + tilt-shift + grade), with a plain fallback
+        // ---------- antialiasing and subtle ink edges, with a plain fallback
         let W = 1,
             Hh = 1,
             composer = null,
             tiltH = null
-        const TiltShader = () => ({
-            uniforms: {
-                tDiffuse: { value: null },
-                uAmt: { value: 0 },
-                uFocus: { value: 0.5 },
-                uRange: { value: 0.2 },
-                uDelta: { value: new THREE.Vector2() },
-            },
-            vertexShader: `varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
-            fragmentShader: `uniform sampler2D tDiffuse; uniform float uAmt,uFocus,uRange; uniform vec2 uDelta; varying vec2 vUv;
-          void main(){ float b=smoothstep(uRange,uRange+.32,abs(vUv.y-uFocus))*uAmt; vec4 s=vec4(0.); float w=0.;
-            for(int i=-4;i<=4;i++){ float k=float(i); float g=exp(-k*k/8.); s+=texture2D(tDiffuse,vUv+uDelta*k*b)*g; w+=g; }
-            gl_FragColor=s/w; }`,
-        })
         if (hiQ && o.post !== false && D.EffectComposer) {
             try {
-                // one render target (light MSAA) + one combined finishing pass: tilt-shift, vignette, grade, grain
+                // Keep crisp edges without blur, vignette, grain, or screen overlays.
                 const rt = new THREE.WebGLRenderTarget(4, 4, {
                     type: THREE.HalfFloatType,
                     samples: o.msaa ?? 2,
@@ -2335,26 +2138,17 @@ function boot() {
                 tiltH = new D.ShaderPass({
                     uniforms: {
                         tDiffuse: { value: null },
-                        uAmt: { value: 0 },
-                        uFocus: { value: 0.5 },
-                        uRange: { value: 0.2 },
                         uPx: { value: new THREE.Vector2(1 / 1440, 1 / 900) },
-                        uVig: { value: 0.12 },
-                        uTime,
                     },
                     vertexShader: `varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
-                    fragmentShader: `uniform sampler2D tDiffuse; uniform float uAmt,uFocus,uRange,uVig,uTime; uniform vec2 uPx; varying vec2 vUv;
-                  float h(vec2 p){ return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453); }
+                    fragmentShader: `uniform sampler2D tDiffuse; uniform vec2 uPx; varying vec2 vUv;
                   void main(){
-                    float b=smoothstep(uRange,uRange+.34,abs(vUv.y-uFocus))*uAmt*1.1;
                     vec4 c=texture2D(tDiffuse,vUv);
                     vec3 dx=texture2D(tDiffuse,vUv+vec2(uPx.x,0.)).rgb-texture2D(tDiffuse,vUv-vec2(uPx.x,0.)).rgb;
                     vec3 dy=texture2D(tDiffuse,vUv+vec2(0.,uPx.y)).rgb-texture2D(tDiffuse,vUv-vec2(0.,uPx.y)).rgb;
                     float edge=smoothstep(.15,.65,length(dx)+length(dy));
                     c.rgb*=1.-edge*.20;
-                    vec2 d=vUv-.5; c.rgb*=1.-dot(d,d)*uVig*2.2;
                     float l=dot(c.rgb,vec3(.2126,.7152,.0722)); c.rgb=mix(vec3(l),c.rgb,1.10);
-                    c.rgb+=(h(vUv*vec2(1920.,1080.)+fract(uTime))-.5)*.002;
                     gl_FragColor=c; }`,
                 })
                 composer.addPass(tiltH)
@@ -2367,10 +2161,7 @@ function boot() {
             const r = container.getBoundingClientRect()
             W = Math.max(1, r.width)
             Hh = Math.max(1, r.height)
-            pointerPosition = null
-            setHovered(null)
             renderer.setSize(W, Hh, false)
-            labelEls.forEach(el => { el._hw = 0 })
             camera.aspect = W / Hh
             camera.fov = camera.aspect < 1 ? 50 : 38
             camera.updateProjectionMatrix()
@@ -2405,16 +2196,12 @@ function boot() {
             skyU.uTop.value.copy(mix("top"))
             skyU.uMid.value.copy(mix("mid"))
             skyU.uBot.value.copy(mix("bottom"))
-            halo.material.color.copy(mix("halo"))
-            halo.material.opacity = lerp(0.7, 0.55, t)
             hemi.color.copy(mix("hemiSky"))
             hemi.groundColor.copy(mix("hemiGround"))
             hemi.intensity = lerp(a.hemiI, b.hemiI, t)
             sun.color.copy(mix("sun"))
             sun.intensity = lerp(a.sunI, b.sunI, t)
             rim.intensity = lerp(0.35, 0.9, t)
-            scene.fog.color.copy(mix("bottom"))
-            scene.fog.density = lerp(.0035, .0025, t)
             root.style.setProperty("--control-ink", tmpC.copy(C("#123854")).lerp(C("#f8efda"), t).getStyle())
             seaU.uDeep.value.copy(tmpC.copy(C("#087dd0")).lerp(C("#173a5c"), t))
             seaU.uShallow.value.copy(
@@ -2425,13 +2212,7 @@ function boot() {
             mats.lamp.emissiveIntensity = lerp(0.2, 2.2, t)
             mats.padLight.emissiveIntensity = lerp(0.6, 2.2, t)
             mats.pool.emissiveIntensity = lerp(0.15, 1.2, t)
-            puffMat.color.copy(tmpC.copy(C("#ffffff")).lerp(C("#6a7096"), t))
-            puffMat.emissive.copy(tmpC.copy(C("#d8cfe8")).lerp(C("#1a1f38"), t))
-            glows.forEach((s) => {
-                const op = s.userData.always ? 0.55 + t * 0.4 : t * 0.85
-                s.material.opacity = op
-                s.visible = op > 0.01
-            })
+
         }
 
         // ---------- ship simulation
@@ -2491,6 +2272,7 @@ function boot() {
                                   mode: "goto",
                                   target: pilot.target,
                                   key: pilot.key,
+                                  landing: pilot.landing,
                                   t: 0,
                               }
                             : { mode: "hover" }
@@ -2508,14 +2290,14 @@ function boot() {
                     (0.25 + 0.75 * facing)
                 targetAlt += Math.min(5, ang * 5) * smooth(0.02, 0.25, ang) // fly higher over long hops
                 if (ang < 0.035)
-                    pilot = pilot.key
+                    pilot = pilot.key && pilot.landing
                         ? {
                               mode: "land",
                               key: pilot.key,
                               t: 0,
                               target: pilot.target,
                           }
-                        : { mode: "hover" }
+                        : { mode: "hover", key: pilot.key }
             } else if (pilot.mode === "land") {
                 const p = places.find((x) => x.key === pilot.key)
                 pilot.t = Math.min(1, pilot.t + dt / (reduced ? 0.2 : 1.6))
@@ -2744,7 +2526,7 @@ function boot() {
             spr.hd.copy(tangentTo(sp.u, spr.hd))
             let st = 0.5 // smooth time (s)
             const kind =
-                docked || pilot.mode === "land"
+                docked || pilot.mode === "land" || (state.mode === "chase" && pilot.mode === "hover" && pilot.key)
                     ? "dock"
                     : state.mode === "overview"
                       ? "ov"
@@ -2869,55 +2651,9 @@ function boot() {
                 .copy(focus)
                 .addScaledVector(cdir, -100)
                 .addScaledVector(camUp, 40)
-            if (tiltH) {
-                const amt = ov ? 0 : docked ? .35 : .2
-                tiltH.uniforms.uAmt.value = damp(
-                    tiltH.uniforms.uAmt.value,
-                    amt,
-                    2,
-                    dt
-                )
-                tiltH.uniforms.uFocus.value = .5
-            }
+
         }
-        const proj = new THREE.Vector3(),
-            camDir = new THREE.Vector3()
-        function updateLabels() {
-            camDir.copy(camera.position).normalize()
-            places.forEach((p, i) => {
-                const el = labelEls[i]
-                const facing = p.dir.dot(camDir)
-                proj.copy(p.top).project(camera)
-                if (!el._hw || el._hw < 20)
-                    el._hw = (el.offsetWidth || 120) / 2 + 8
-                const rx = ((proj.x + 1) / 2) * W,
-                    ry = ((1 - proj.y) / 2) * Hh,
-                    off = proj.z > 1 || rx < 0 || rx > W || ry < 0 || ry > Hh
-                const x = clamp(rx, el._hw, W - el._hw),
-                    y = clamp(ry, 60, Hh - 20)
-                const show =
-                    facing > 0.12 &&
-                    !off &&
-                    !(pilot.mode === "land" && pilot.key === p.key)
-                const op = show ? clamp((facing - 0.12) / 0.25, 0, 1) : 0
-                const selected = state.docked === p.key
-                if (el._selected !== selected) {
-                    el._selected = selected
-                    el.classList.toggle("is-current", selected)
-                    el.setAttribute("aria-current", selected ? "location" : "false")
-                }
-                const action = el.querySelector("em")
-                const text = selected ? "You’re here ✓" : pilot.key === p.key ? "Flying…" : "Fly & land ↗"
-                if (action.textContent !== text) { action.textContent = text; el._hw = 0 }
-                if (Math.abs((el._op ?? -1) - op) > 0.02) {
-                    el._op = op
-                    el.style.opacity = String(op)
-                    el.style.pointerEvents = op > 0.3 ? "auto" : "none"
-                    el.tabIndex = op > 0.3 ? 0 : -1
-                }
-                el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-100%)`
-            })
-        }
+        const proj = new THREE.Vector3()
 
         // ---------- loop
         let readyFrames = 0
@@ -3002,13 +2738,6 @@ function boot() {
                     state.mode + (state.docked ? "/D" : ""),
                 ])
             }
-            cloudShells.forEach((c) => (c.grp.rotation.y += c.sp * dt))
-            const cloudT =
-                state.mode === "overview" ? 1 : state.docked ? 0 : 0.85
-            puffMat.opacity = damp(puffMat.opacity, cloudT, 2.2, dt)
-            const cv = puffMat.opacity > 0.02
-            cloudShells.forEach((c) => (c.grp.visible = cv))
-            puffMat.depthWrite = puffMat.opacity > 0.95
             moonPivot.rotation.y += dt * 0.01
             birdPivot.rotation.y += dt * 0.08
             birds.forEach(
@@ -3023,8 +2752,7 @@ function boot() {
                     u.lamp.material.emissiveIntensity =
                         1 + (0.5 + 0.5 * Math.sin(uTime.value * 2.6)) * 2.5
             })
-            updateLabels()
-            updateHover(dt)
+            updateNearby()
             if (root.dataset.flightMode !== pilot.mode) root.dataset.flightMode = pilot.mode
             if (audio && soundOn && audio.ctx.currentTime > audio.next) {
                 chime()

@@ -4,7 +4,7 @@ html, body, main { margin: 0; width: 100%; height: 100%; overflow: hidden; }
 button { font: inherit; }
 button:focus-visible, a:focus-visible { outline: 2px solid #f5b634; outline-offset: 3px; }
 .dragon-world { position: relative; background: #318ee5; }
-.planet-stage { position: absolute; inset: 0; }
+.planet-stage { position: absolute; inset: 90px 0 0; }
 .javascript-notice { position: fixed; inset: 0; z-index: 2147483100; display: grid; place-items: center; padding: 32px; text-align: center; background: #fff4df; }
 [data-planet-loader] .pl-title > div:first-child { font-family: Impact, "Arial Narrow", sans-serif !important; font-size: 32px !important; letter-spacing: 1px !important; }
 [data-planet-loader] .pl-count > div:last-child { font-family: Impact, "Arial Narrow", sans-serif !important; }
@@ -15,9 +15,6 @@ button:focus-visible, a:focus-visible { outline: 2px solid #f5b634; outline-offs
 .dragon-world .tp-btn:hover { background: #ffffff21; border-color: #ffffffa6; }
 .dragon-world .tp-help { left: 57px; bottom: 18px; max-width: calc(100vw - 74px); border: 1px solid #ffffff63; background: #fff8e9db; backdrop-filter: blur(12px); box-shadow: 0 6px 22px #0c335918; padding: 13px; font-size: 11px; gap: 8px 12px; }
 .dragon-world .tp-help a { grid-column: 1 / -1; color: #20557b; font-size: 10px; text-underline-offset: 3px; }
-.dragon-world .tp-pill { padding: 5px 9px 5px 5px; border: 1px solid #ffffff50; border-radius: 9px; background: #fff8e9b8; backdrop-filter: blur(7px); box-shadow: 0 2px 9px #143a5a12; font-size: 11px; gap: 6px; }
-.dragon-world .tp-pill i { width: 17px; height: 17px; background: #f7bd38; color: #8a3e1b; font-size: 9px; font-weight: 800; }
-.dragon-world .tp-pill b { font-size: 10px; }
 .dragon-world .tp-tip { display: none; }
 .rider-retry { position: absolute; z-index: 7; top: 18px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 12px; width: max-content; max-width: calc(100% - 28px); padding: 12px 16px; border: 1px solid #e5c99e; border-radius: 12px; background: #fff4df; color: #142b47; font-size: 12px; }
 .rider-retry button { border: 0; background: #142b47; color: #fff4df; border-radius: 8px; padding: 7px 10px; cursor: pointer; }
@@ -28,17 +25,64 @@ button:focus-visible, a:focus-visible { outline: 2px solid #f5b634; outline-offs
 .credits-page li { display: grid; gap: 7px; padding: 18px 0; border-top: 1px solid #d5d9cd; font-size: 14px; }
 .credits-page li span { font-size: 12px; color: #69808b; }
 .credits-page a { color: inherit; text-underline-offset: 3px; }
-@media (max-width: 600px) { .dragon-world .tp-ctrl { left: 11px; bottom: 14px; gap: 6px; } .dragon-world .tp-help { left: 53px; bottom: 14px; } .dragon-world .tp-pill b { display: none; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; } }
 
-/* Destination affordances stay attached to the world, with an explicit travel action. */
-.dragon-world .tp-pill { transition: opacity .2s, background .16s, border-color .16s, box-shadow .16s; min-height: 31px; border-color: #173c5c38; }
-.dragon-world .tp-pill em { color: #9c4b1c; font: 700 9px/1.2 Arial, sans-serif; font-style: normal; padding-left: 7px; border-left: 1px solid #8b6a3a33; }
-.dragon-world .tp-pill:hover, .dragon-world .tp-pill:focus-visible, .dragon-world .tp-pill.is-hover { background: #fff0bbf5; border-color: #ecab32; box-shadow: 0 0 0 3px #ffc84830, 0 4px 15px #12375225; }
-.dragon-world .tp-pill.is-current i { background: #2e7f65; color: #fff4cf; }
-.dragon-world .tp-pill.is-current em { color: #266d59; }
-.tp-destination-hint { position: absolute; z-index: 4; pointer-events: none; display: grid; gap: 5px; max-width: min(250px, calc(100vw - 24px)); padding: 10px 13px; border-left: 3px solid #efb333; border-radius: 3px 9px 9px 3px; background: #fff6dfee; color: #193b52; box-shadow: 0 5px 18px #14355222; font: 11px/1.4 Arial, sans-serif; }
-.tp-destination-hint[hidden] { display: none; }
-.tp-destination-hint strong { font-size: 11px; }
-.tp-destination-hint span { font-size: 10px; color: #975220; }
-@media (max-width: 600px) { .dragon-world .tp-pill { gap: 5px; padding: 5px 7px 5px 5px; } .dragon-world .tp-pill em { font-size: 8px; padding-left: 5px; } }
+
+.world-header { position: absolute; inset: 0 0 auto; z-index: 12; height: 90px; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 22px; padding: 0 32px; background: #205ab3; color: #fff7e6; border-bottom: 1px solid #153d7f; }
+.world-header.is-night { background: #16366c; }
+.header-clouds { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.world-header > :not(.header-clouds) { position: relative; }
+.world-brand { display: flex; align-items: center; gap: 12px; padding: 0; border: 0; background: transparent; color: inherit; text-align: left; cursor: pointer; white-space: nowrap; }
+.world-brand strong { display: block; font-size: 19px; letter-spacing: -.5px; line-height: 1.2; text-transform: uppercase; font-weight: 800; }
+.world-brand small { display: block; margin-top: 3px; font-size: 13px; font-weight: 400; color: #dbe7fb; }
+.turtle-emblem { display: grid; place-items: center; flex-shrink: 0; width: 50px; height: 54px; border: 3px solid #ed8c3b; border-radius: 50%; outline: 2px solid #122c48; background: #fff3d8; box-shadow: inset 0 0 0 2px #fffaf0; color: #171d22; font: 700 37px/1 Georgia, "Hiragino Mincho ProN", serif; }
+.world-navigation { display: flex; align-items: center; justify-content: center; gap: 2px; min-width: 0; overflow-x: auto; scrollbar-width: thin; scrollbar-color: #87a7d5 transparent; }
+.world-navigation button { position: relative; flex-shrink: 0; isolation: isolate; border: 0; background: transparent; padding: 13px 10px; color: #edf1fb; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+.world-navigation button::before { content: ""; position: absolute; z-index: -1; inset: 5px 0; background: #ffd24b; clip-path: polygon(6% 4%, 96% 0, 91% 12%, 100% 16%, 96% 40%, 99% 50%, 94% 65%, 96% 80%, 89% 91%, 3% 100%, 6% 82%, 0 78%, 4% 54%, 1% 46%, 6% 28%, 2% 20%); opacity: 0; }
+.world-navigation button:hover { color: #ffe49a; }
+.world-navigation button[aria-current] { color: #202d36; }
+.world-navigation button[aria-current]::before { opacity: 1; }
+.world-contact { display: flex; align-items: center; gap: 11px; }
+.header-dragon-ball { display: block; width: 42px; height: 42px; }
+.header-dragon-ball svg { display: block; width: 100%; height: 100%; }
+.world-contact button { display: flex; align-items: center; gap: 11px; padding: 11px 17px; border: 2px solid #152d45; border-radius: 12px 10px 15px 9px; background: #fff2d9; box-shadow: 0 3px 0 #142e48; color: #202d38; font-size: 13px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+.world-contact button:hover { background: #ffdc7b; }
+.world-contact button span { font-size: 18px; }
+.tp-land-prompt { position: absolute; z-index: 3; left: 50%; bottom: 26px; transform: translateX(-50%); display: grid; gap: 5px; min-height: 49px; max-width: calc(100% - 116px); padding: 11px 19px; border: 1.5px solid #17394b; border-radius: 8px; background: #fff2d9; color: #193b50; box-shadow: 0 3px 0 #17394b; text-align: center; pointer-events: auto; cursor: pointer; }
+.tp-land-prompt[hidden] { display: none; }
+.tp-land-prompt small { font: 500 10px/1.3 Arial, sans-serif; color: #6b5b40; }
+.tp-land-prompt span { font: 700 12px/1.3 Arial, sans-serif; }
+.tp-land-prompt:hover { background: #ffd35a; }
+.tp-land-prompt:focus-visible { outline: 3px solid #ed952e; outline-offset: 4px; }
+@media (max-width: 1100px) {
+  .world-header { gap: 12px; padding-inline: 20px; }
+  .world-brand { gap: 9px; }
+  .world-brand strong { font-size: 16px; }
+  .world-brand small { font-size: 12px; }
+  .turtle-emblem { width: 42px; height: 46px; font-size: 31px; }
+  .world-navigation button { font-size: 12px; padding-inline: 9px; }
+  .header-dragon-ball { width: 34px; height: 34px; }
+  .world-contact { gap: 7px; }
+  .world-contact button { padding: 9px 12px; font-size: 12px; }
+}
+@media (max-width: 850px) {
+  .world-header { height: 112px; grid-template-columns: 1fr auto; grid-template-rows: 62px 44px; row-gap: 0; padding: 4px 18px 2px; }
+  .world-navigation { grid-column: 1 / -1; grid-row: 2; justify-content: flex-start; gap: 7px; height: 44px; }
+  .world-contact { grid-column: 2; grid-row: 1; }
+  .planet-stage { top: 112px; }
+}
+@media (max-width: 520px) {
+  .world-header { padding-inline: 13px; }
+  .world-brand strong { font-size: 14px; letter-spacing: -.4px; }
+  .world-brand small { font-size: 11px; }
+  .world-brand { gap: 8px; }
+  .turtle-emblem { width: 35px; height: 39px; font-size: 28px; border-width: 2px; }
+  .header-dragon-ball { display: none; }
+  .world-contact button { padding: 8px 10px; font-size: 11px; gap: 5px; }
+  .world-contact button span { font-size: 15px; }
+  .world-navigation { gap: 5px; }
+  .world-navigation button { padding-inline: 10px; font-size: 12px; }
+  .tp-land-prompt { bottom: 22px; max-width: calc(100% - 100px); padding: 10px 13px; width: max-content; }
+  .tp-land-prompt span { font-size: 11px; }
+}
+@media (max-width: 600px) { .dragon-world .tp-ctrl { left: 11px; bottom: 14px; gap: 6px; } .dragon-world .tp-help { left: 53px; bottom: 14px; } }

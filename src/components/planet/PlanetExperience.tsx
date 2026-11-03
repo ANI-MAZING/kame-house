@@ -2,6 +2,7 @@
 
 import dynamic from "next/dynamic";
 import PlanetLoader from "./PlanetLoader";
+import WorldNavigation from "./WorldNavigation";
 import { portfolio } from "@/lib/portfolio";
 
 const DragonBallGlobe = dynamic(() => import("./DragonBallGlobe"), { ssr: false });
@@ -10,6 +11,7 @@ const destinations = portfolio.destinations.map(({ key, label, building }) => ({
 export default function PlanetExperience() {
   return (
     <main className="dragon-world" aria-label="Aniruddha Gharat’s Dragon Ball portfolio">
+      <WorldNavigation />
       <div className="planet-stage">
         <DragonBallGlobe destinations={destinations} accent={portfolio.accent} ink={portfolio.ink}
           timeOfDay="day" loaderTitle={portfolio.name} loaderSubtitle={portfolio.subtitle} />

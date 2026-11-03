@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import * as THREE from "three";
-import { landmarkBounds, pickLandmark } from "../src/components/planet/LandmarkInteraction.ts";
+import { landmarkBounds, pickLandmark, nearbyLandmark } from "../src/components/planet/LandmarkInteraction.ts";
 
 const ray = new THREE.Ray(new THREE.Vector3(0, 0, 60), new THREE.Vector3(0, 0, -1));
 function target(key, z) {
@@ -35,4 +35,22 @@ test("site-local bounds preserve a rotated, elevated model's shape", () => {
   assert.ok(Math.abs(bounds.min.y - 9.88) < 1e-6);
   assert.ok(Math.abs(bounds.max.y - 14.12) < 1e-6);
   assert.ok(Math.abs(bounds.getSize(new THREE.Vector3()).x - 8.24) < 1e-6);
+});
+
+const section = (key, x, y = 0) => ({ key, width: 10, padWorld: new THREE.Vector3(x, y, 0) });
+test("nearby landing selects the closest section and hides outside its range", () => {
+  const sites = [section("home", 0), section("about", 20)];
+  assert.equal(nearbyLandmark(new THREE.Vector3(17, 0, 0), sites)?.key, "about");
+  assert.equal(nearbyLandmark(new THREE.Vector3(40, 0, 0), sites), null);
+});
+test("flying below the Lookout does not offer a landing on its elevated deck", () => {
+  const lookout = section("skills", 0, 20);
+  assert.equal(nearbyLandmark(new THREE.Vector3(), [lookout]), null);
+  assert.equal(nearbyLandmark(new THREE.Vector3(0, 17, 0), [lookout])?.key, "skills");
+});
+test("an exit margin prevents prompt flicker at the range boundary", () => {
+  const home = section("home", 0);
+  assert.equal(nearbyLandmark(new THREE.Vector3(13, 0, 0), [home]), null);
+  assert.equal(nearbyLandmark(new THREE.Vector3(13, 0, 0), [home], "home")?.key, "home");
+  assert.equal(nearbyLandmark(new THREE.Vector3(15, 0, 0), [home], "home"), null);
 });
