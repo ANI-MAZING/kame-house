@@ -12,6 +12,7 @@ import { loadLandmarkModel } from "./LandmarkModels"
 import { createCelRamp } from "./AnimeStyle"
 import { loadSceneryModel } from "./SceneryModels"
 import { landmarkBounds, pickLandmark, nearbyLandmark } from "./LandmarkInteraction"
+import { entryCameraProgress } from "@/lib/entry-sequence"
 
 const ADDONS = [
     "postprocessing/EffectComposer",
@@ -1879,6 +1880,7 @@ function boot() {
             }
         }
         function visit(key) {
+            cancelEntry()
             const p = places.find((x) => x.key === key)
             if (!p) return
             start()
@@ -1886,7 +1888,7 @@ function boot() {
             cam.yawT = 0
             cam.pitchT = 0
             cam.zoomT = 1
-            if (state.docked === key) return
+            if (state.docked === key) { emit("visit", key); return }
             if (state.docked && state.docked !== key) {
                 const prev = state.docked
                 state.docked = null
@@ -1936,6 +1938,7 @@ function boot() {
             emit("leave", key)
         }
         function manualFlight() {
+            cancelEntry()
             cancelPreview()
             const previous = state.docked || pilot.key
             state.docked = null
@@ -1947,6 +1950,7 @@ function boot() {
             root.focus({ preventScroll: true })
         }
         function flyTo(dir) {
+            cancelEntry()
             start()
             if (state.docked) close()
             pilot = sp.landed
@@ -1983,13 +1987,20 @@ function boot() {
             vy: 0,
             intro: 1,
         }
+        let entryShot = null
+        function cancelEntry() {
+            if (!entryShot) return
+            entryShot = null
+            pendingDock = null
+            root.dataset.entryPhase = "complete"
+        }
         // Hover selects a section after a brief pause, without tinting the world.
         let previewTimer = null, previewChecked = 0
         function cancelPreview() {
             if (previewTimer) win.clearTimeout(previewTimer)
             previewTimer = null
         }
-        const canPreview = () => entered && !state.destroyed && !pointers.size &&
+        const canPreview = () => entered && !entryShot && !state.destroyed && !pointers.size &&
             (state.mode === "overview" || (!keys.size && Math.abs(sp.speed) < .02 && !["goto", "takeoff", "land"].includes(pilot.mode)))
         function previewAt(e) {
             if (coarse || !canPreview() || e.target !== renderer.domElement) { cancelPreview(); return }
@@ -2014,6 +2025,7 @@ function boot() {
         root.addEventListener("pointerleave", cancelPreview)
         const onDown = (e) => {
             if (!o.interactive) return
+            cancelEntry()
             cancelPreview()
             root.focus({ preventScroll: true })
             pointers.set(e.pointerId, { x: e.clientX, y: e.clientY })
@@ -2075,6 +2087,7 @@ function boot() {
         }
         const onWheel = (e) => {
             if (!o.interactive) return
+            cancelEntry()
             e.preventDefault()
             start()
             if (state.mode === "overview") {
@@ -2176,6 +2189,7 @@ function boot() {
             else if (d.type === "night") setNight(d.on)
             else if (d.type === "sound") setSound(d.on)
             else if (d.type === "overview") {
+                cancelEntry()
                 // Returning to the map cancels a pending destination, while
                 // allowing a pod already on a raised pad to finish taking off.
                 if (!state.docked && pilot.key) {
@@ -2665,6 +2679,30 @@ function boot() {
             camLook.copy(spr.look)
             sdRot(spr.up, spr.upW, want.up.normalize(), st * 1.2, dt)
             camUp.copy(spr.up)
+            if (entryShot) {
+                const shot = entryShot
+                if (entered) shot.elapsed += dt
+                const t = entryCameraProgress(shot.elapsed, reduced)
+                root.dataset.entryPhase = t === 0 ? "globe" : "zoom"
+                camPos.copy(shot.fromDir).lerp(shot.toDir, t).normalize()
+                    .multiplyScalar(cam.fitDist * 1.08 * (1 - t) + shot.view.pos.length() * t)
+                camLook.copy(shot.view.look).multiplyScalar(t)
+                camUp.set(0, 1, 0).lerp(shot.view.up, t).normalize()
+                // Hand the final pose back to the normal camera without a jump.
+                spr.dir.copy(camPos).normalize()
+                spr.r = camPos.length()
+                spr.look.copy(camLook)
+                spr.up.copy(camUp)
+                spr.dirW.set(0, 0, 0); spr.lookV.set(0, 0, 0); spr.upW.set(0, 0, 0)
+                spr.rV = 0
+                if (t === 1) {
+                    entryShot = null
+                    root.dataset.entryPhase = "complete"
+                    const key = pendingDock
+                    pendingDock = null
+                    if (key) emit("arrive", key)
+                }
+            }
             camera.position.copy(camPos)
             camera.up.copy(camUp)
             camera.lookAt(camLook)
@@ -2738,7 +2776,7 @@ function boot() {
                 win.sessionStorage.setItem("planet-seen", "1")
             } catch (e) {}
             if (sound && o.sound) setSound(true)
-            if (pendingDock) {
+            if (pendingDock && !entryShot) {
                 const k = pendingDock
                 pendingDock = null
                 emit("arrive", k)
@@ -2957,6 +2995,14 @@ function boot() {
             emit("start")
             if (tip) tip.style.opacity = "0"
             pendingDock = h0
+            if (gate) {
+                const direction = v.pos.clone().normalize()
+                entryShot = { elapsed: 0, view: v, fromDir: direction.clone().applyAxisAngle(new THREE.Vector3(0, 1, 0), -.28), toDir: direction }
+                camPos.copy(entryShot.fromDir).multiplyScalar(cam.fitDist * 1.08)
+                camLook.set(0, 0, 0)
+                camUp.set(0, 1, 0)
+                root.dataset.entryPhase = "globe"
+            }
         }
         const onHash = (e) => {
             const d = e.detail || {}
