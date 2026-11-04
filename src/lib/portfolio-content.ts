@@ -14,7 +14,15 @@ export const sectionNotes: Record<Destination, { title: string; subtitle: string
 export const aboutDescription = "I’m Aniruddha, a developer building full-stack web products with React, TypeScript, and applied AI. My work spans resume-to-portfolio tools, invoicing SaaS, and developer profiles, with a focus on clear interfaces and dependable systems.";
 export const homeProfile = {
   title: "Creative Developer",
-  summary: "Yo! I’m Aniruddha, a Creative Developer turning ideas into products people actually use. I build clean interfaces, full-stack systems, and fast MVPs. Currently scaling Hyperlane Studio and working with 5+ clients.",
+  summary: [
+    "I’m Aniruddha Gharat — a Creative Developer building products from zero to scale, with a focus on clean UI and reliable full-stack systems.",
+    "Passionate about exploring applied AI, blockchain, and new technologies — turning ideas into thoughtful, usable products.",
+  ],
+  featured: [
+    { name: "SendMyBill", href: "https://aniruddhagharat.me/project/sendmybill" },
+    { name: "GoGym", href: "https://aniruddhagharat.me/project/gogym" },
+  ],
+  builderNote: "Scaling Hyperlane Studio with 5+ clients, alongside 10+ hackathons and 3+ wins.",
   availability: ["Full-time", "Freelance", "Internship"],
 };
 export const developerSummary = "Aniruddha Gharat builds full-stack web products with React, TypeScript, and applied AI. His projects include Folio, SendMyBill, and Lynk. He worked as a Frontend Engineer Intern at Studio Manasi Doshi and as a Google Student Ambassador, leading workshops on Gemini, LLMs, and RAG. His background includes engineering at VESIT, University of Mumbai, and a second-place finish at the AO Learn hackathon.";

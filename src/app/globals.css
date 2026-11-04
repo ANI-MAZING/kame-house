@@ -227,17 +227,22 @@ button:focus-visible, a:focus-visible { outline: 2px solid #f5b634; outline-offs
 .contact-socials a:hover, .contact-email:hover { filter: brightness(1.04); }
 .postscript { display: flex; align-items: center; gap: 15px; margin-top: 30px; color: #89734b; }
 .section-panel .postscript p { margin: 0; font-size: 14px; font-style: italic; }
-.home-profile-top { display: flex; align-items: flex-end; gap: 20px; }
-.home-photo { position: relative; flex: 0 0 46%; aspect-ratio: 1; overflow: hidden; border: 1.5px solid #746341; border-radius: 7px 9px 6px 8px; background: #c4c2a6; box-shadow: 3px 4px 0 #816b3920; }
+.home-profile-top { display: flex; align-items: center; gap: 17px; }
+.home-photo { position: relative; flex: 0 0 40%; aspect-ratio: 1; overflow: hidden; border: 1.5px solid #746341; border-radius: 7px 9px 6px 8px; background: #c4c2a6; box-shadow: 3px 4px 0 #816b3920; }
 .home-photo .home-photo-image { object-fit: cover; object-position: center bottom; transform: scale(2.4); transform-origin: 66% 55%; }
-.home-availability { display: flex; flex-direction: column; align-items: flex-start; gap: 7px; padding-bottom: 5px; }
+.home-availability { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; margin-top: 15px; }
 .home-open { display: flex; align-items: center; gap: 6px; margin-bottom: 3px; color: #52603c; font: 700 10px/1.4 Arial, sans-serif; white-space: nowrap; }
 .home-open i { width: 6px; height: 6px; border-radius: 50%; background: #708845; box-shadow: 0 0 0 3px #70884518; }
 .home-work-type { color: #8a7754; font: 10px/1.5 Arial, sans-serif; }
-.home-identity { margin-top: 22px; }
-.section-panel .home-identity h2 { margin-bottom: 5px; font-size: 27px; letter-spacing: -.6px; }
-.home-identity > span { color: #7f663d; font: 700 10px/1.5 Arial, sans-serif; letter-spacing: 1.6px; text-transform: uppercase; }
-.section-panel .home-summary { margin: 17px 0 0; font-size: 14px; line-height: 1.75; }
+.home-identity { flex: 1; min-width: 0; }
+.section-panel .home-identity h2 { margin-bottom: 7px; font-size: 24px; letter-spacing: -.6px; }
+.home-identity > span { display: block; color: #7f663d; font: 700 9px/1.6 Arial, sans-serif; letter-spacing: 1.3px; text-transform: uppercase; }
+.section-panel .home-summary { margin: 23px 0 0; padding-left: 17px; font-size: 14px; line-height: 1.7; }
+.home-summary li { padding-left: 3px; margin-bottom: 13px; }
+.home-summary li:last-child { margin-bottom: 0; }
+.home-summary li::marker { color: #7c8857; font-size: 11px; }
+.home-summary a { color: #516537; font-weight: 700; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.home-summary a:hover { color: #955d30; }
 .quest-list { border: 1.5px solid #5c5b3e; border-radius: 5px 7px 4px 6px; overflow: hidden; }
 .quest-list button { display: flex; gap: 13px; align-items: center; width: 100%; padding: 15px 13px; border: 0; background: #e8d6b2; color: #443c28; text-align: left; cursor: pointer; }
 .quest-list button + button { border-top: 1px solid #897c5455; }

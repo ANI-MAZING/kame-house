@@ -36,10 +36,9 @@ export default function SectionPanel({ section, onClose, onNavigate }: Props) {
       <section className="home-profile" aria-label="Meet Aniruddha">
         <div className="home-profile-top">
           <div className="home-photo"><Image src="/images/aniruddha-home.jpeg" alt="Aniruddha in a red jersey in the mountains" fill sizes="480px" className="home-photo-image" /></div>
-          <div className="home-availability"><span className="home-open"><i aria-hidden="true" />Open to work</span>{homeProfile.availability.map(type => <span className="home-work-type" key={type}>{type}</span>)}</div>
+          <div className="home-identity"><h2>{portfolio.name}</h2><span>{homeProfile.title}</span><div className="home-availability"><span className="home-open"><i aria-hidden="true" />Open to work</span><span className="home-work-type">{homeProfile.availability.join(" · ")}</span></div></div>
         </div>
-        <div className="home-identity"><h2>{portfolio.name}</h2><span>{homeProfile.title}</span></div>
-        <p className="home-summary">{homeProfile.summary}</p>
+        <ul className="home-summary">{homeProfile.summary.map(point => <li key={point}>{point}</li>)}<li>Creator of {homeProfile.featured.map((project, index) => <span key={project.name}>{index > 0 && " and "}<a href={project.href} target="_blank" rel="noopener noreferrer">{project.name}</a></span>)}. {homeProfile.builderNote}</li></ul>
       </section>
       <Divider label="YOUR NEXT QUEST" />
       <div className="quest-list">
