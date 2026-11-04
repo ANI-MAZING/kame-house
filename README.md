@@ -68,6 +68,8 @@ Section content comes from the supplied resume, personal introduction, event ref
 
 ## Technical notes
 
+Vercel Web Analytics is mounted once in the root layout using `@vercel/analytics/next`. Enable Web Analytics for the Vercel project and deploy to collect visits, page views, referrers, and device/country breakdowns. Development uses the SDK's debug mode. This integration uses ordinary page tracking; it does not send Nimbus input or custom interaction events. The globe's hash-based sections share the `/` page rather than becoming separate Next.js routes. View the dashboard at https://vercel.com/ani-mazings-projects/kame-house/analytics.
+
 - Next.js App Router with a browser-only dynamically imported WebGL scene.
 - Framer imports and editor-only code are removed; component defaults work with React 19.
 - Three.js 0.165.0 and its add-ons load from the installed package rather than a CDN.
