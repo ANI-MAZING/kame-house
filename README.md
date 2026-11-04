@@ -58,7 +58,7 @@ A blue Dragon Ball header follows the supplied reference, with the turtle emblem
 - `src/lib/landmarks.ts`: landmark mapping, scale, orientation, foundations, landing pads, and framing.
 - `public/models/landmarks/`: optimized GLBs, optimization manifest, and creator credits.
 - `src/components/planet/NimbusCloud.ts`: sculpted golden Nimbus, spiral details, and attached flowing tail.
-- `src/components/planet/PlanetLoader.tsx`: wireframe intro and loading progress.
+- `src/components/planet/PlanetLoader.tsx`: bright cloud cover, real loading progress, and automatic reveal.
 - `src/components/planet/DragonBall.tsx`: one-through-seven star icons.
 - `src/app/globals.css`: theme and responsive layout.
 - `public/models/kid-goku-nimbus.glb`: Kid Goku and Nimbus, including textures.
@@ -72,7 +72,7 @@ The section content is transcribed from the supplied resume: Folio, SendMyBill, 
 - Framer imports and editor-only code are removed; component defaults work with React 19.
 - Three.js 0.165.0 and its add-ons load from the installed package rather than a CDN.
 - The optional `PlanetKit.tsx` asset bundle was not supplied; original procedural vegetation is used.
-- The imported scene and loader retain `@ts-nocheck`; the surrounding application uses strict TypeScript.
+- The imported scene retains `@ts-nocheck`; the cloud loader and surrounding application use strict TypeScript.
 - Audio resume cancellation is handled during React development remounts.
 - Daylight is the initial art direction; the night toggle remains available.
 
@@ -80,7 +80,9 @@ The section content is transcribed from the supplied resume: Folio, SendMyBill, 
 
 “Son Goku and Kintoun Nimbus” by [Antouss](https://sketchfab.com/antouss), [source model](https://sketchfab.com/3d-models/son-goku-and-kintoun-nimbus-0e05229282e644ab978d7d9c09ab4ec2), is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The website also displays attribution on `/credits`, linked from the help control. The original GLB binary is preserved; runtime transforms normalize it to the flight controller. The original unlit painted textures are retained.
 
-The loader waits for the character and textures before entry. The rider leans and bobs with flight and hovers over landing pads. Nimbus uses rounded golden lobes, warm outlines, spiral details, and a long attached tapered tail based on the supplied visual reference. The tail gently follows turns; there are no movement particles or smoke. The procedural cloud and a retry action keep the world usable if the character fails to load. Asset cleanup handles asynchronous loads that finish after a development remount or unmount.
+The loader waits for the character and textures before entry. Bright illustrated cloud banks cover the page, then part automatically once the world is ready. There is no entry button or drafting-sheet screen. A short minimum display prevents a flash on cached loads, while reduced-motion settings use a brief fade. Loading progress comes from the world; slow connections get a retry action rather than an artificial completion timer. The default entry is docked at Kame House with the Home handbook open; valid section URLs retain their destination. Flight dismisses the handbook so visitors can explore immediately.
+
+The rider leans and bobs with flight and hovers over landing pads. Nimbus uses rounded golden lobes, warm outlines, spiral details, and a long attached tapered tail based on the supplied visual reference. The tail gently follows turns; there are no movement particles or smoke. The procedural cloud and a retry action keep the world usable if the character fails to load. Asset cleanup handles asynchronous loads that finish after a development remount or unmount.
 
 ## Imported landmarks
 

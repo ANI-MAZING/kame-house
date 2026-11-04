@@ -82,11 +82,7 @@ export default function PlanetExperience() {
       {section && <SectionPanel key={section} section={section} onClose={closePanel} onNavigate={navigate} />}
       <NimbusConsole open={nimbusOpen} onOpen={() => setNimbusOpen(true)} onClose={closeNimbus} onNavigate={key => { setNimbusOpen(false); navigate(key); }}
         onOverview={() => { setSection(null); commandPlanet({ type: "overview" }); }} />
-      <PlanetLoader title="ANIRUDDHA GHARAT" subtitle="Creative Developer · A Dragon Ball adventure"
-        sheet={portfolio.sheet} coords={portfolio.coordinates} scale="SEVEN DESTINATIONS / FREE FLIGHT"
-        diameter="PLANET 07 — EARTH" loadingLabel="Scanning for Dragon Balls" readyLabel="All signals acquired"
-        enterLabel="Begin the adventure" hint="Drag to rotate the radar" soundLabel="Ambient sound"
-        accent={portfolio.accent} ink={portfolio.ink} paper={portfolio.paper} />
+      <PlanetLoader />
       <noscript><div className="javascript-notice">Enable JavaScript to explore this Dragon Ball world.</div></noscript>
     </main>
   );

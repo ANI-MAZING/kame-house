@@ -2936,7 +2936,7 @@ function boot() {
             const h = (win.location.hash || "").replace("#", "")
             return places.some((p) => p.key === h) ? h : null
         }
-        const h0 = o.interactive && keyFromHash()
+        const h0 = o.interactive && (keyFromHash() || "home")
         if (h0) {
             const p = places.find((x) => x.key === h0)
             quickLand(p)
