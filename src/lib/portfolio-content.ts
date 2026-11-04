@@ -1,6 +1,6 @@
 import type { Destination } from "./portfolio";
 
-/** Portfolio facts transcribed from the supplied resume; original PDF stays outside public/. */
+/** Portfolio copy from the supplied resume and personal introduction; original PDF stays outside public/. */
 export const sectionNotes: Record<Destination, { title: string; subtitle: string; theme: string }> = {
   home: { title: "The adventure begins", subtitle: "Kame House · Base camp", theme: "moss" },
   about: { title: "About me", subtitle: "Goku’s Childhood Home · The origin story", theme: "rose" },
@@ -12,6 +12,11 @@ export const sectionNotes: Record<Destination, { title: string; subtitle: string
 };
 
 export const aboutDescription = "I’m Aniruddha, a developer building full-stack web products with React, TypeScript, and applied AI. My work spans resume-to-portfolio tools, invoicing SaaS, and developer profiles, with a focus on clear interfaces and dependable systems.";
+export const homeProfile = {
+  title: "Creative Developer",
+  summary: "Yo! I’m Aniruddha, a Creative Developer turning ideas into products people actually use. I build clean interfaces, full-stack systems, and fast MVPs. Currently scaling Hyperlane Studio and working with 5+ clients.",
+  availability: ["Full-time", "Freelance", "Internship"],
+};
 export const developerSummary = "Aniruddha Gharat builds full-stack web products with React, TypeScript, and applied AI. His projects include Folio, SendMyBill, and Lynk. He worked as a Frontend Engineer Intern at Studio Manasi Doshi and as a Google Student Ambassador, leading workshops on Gemini, LLMs, and RAG. His background includes engineering at VESIT, University of Mumbai, and a second-place finish at the AO Learn hackathon.";
 export const interests = ["Full-stack web", "Applied AI", "Developer tools"];
 export const education = {

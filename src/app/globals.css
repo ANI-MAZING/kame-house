@@ -227,10 +227,17 @@ button:focus-visible, a:focus-visible { outline: 2px solid #f5b634; outline-offs
 .contact-socials a:hover, .contact-email:hover { filter: brightness(1.04); }
 .postscript { display: flex; align-items: center; gap: 15px; margin-top: 30px; color: #89734b; }
 .section-panel .postscript p { margin: 0; font-size: 14px; font-style: italic; }
-.home-illustration { position: relative; height: 135px; display: grid; place-items: center; margin-bottom: 24px; border: 1.5px solid #6a6343; border-radius: 6px 8px 5px 9px; background: #b2bc87; overflow: hidden; }
-.home-kanji { font: 700 68px/1 Georgia, serif; color: #59623e; }
-.home-sun { position: absolute; top: 14px; right: 17px; color: #807343; font-size: 26px; }
-.home-caption { position: absolute; left: 13px; bottom: 12px; font: 8px/1 Arial, sans-serif; letter-spacing: 1.6px; color: #536041; }
+.home-profile-top { display: flex; align-items: flex-end; gap: 20px; }
+.home-photo { position: relative; flex: 0 0 46%; aspect-ratio: 1; overflow: hidden; border: 1.5px solid #746341; border-radius: 7px 9px 6px 8px; background: #c4c2a6; box-shadow: 3px 4px 0 #816b3920; }
+.home-photo .home-photo-image { object-fit: cover; object-position: center bottom; transform: scale(2.4); transform-origin: 66% 55%; }
+.home-availability { display: flex; flex-direction: column; align-items: flex-start; gap: 7px; padding-bottom: 5px; }
+.home-open { display: flex; align-items: center; gap: 6px; margin-bottom: 3px; color: #52603c; font: 700 10px/1.4 Arial, sans-serif; white-space: nowrap; }
+.home-open i { width: 6px; height: 6px; border-radius: 50%; background: #708845; box-shadow: 0 0 0 3px #70884518; }
+.home-work-type { color: #8a7754; font: 10px/1.5 Arial, sans-serif; }
+.home-identity { margin-top: 22px; }
+.section-panel .home-identity h2 { margin-bottom: 5px; font-size: 27px; letter-spacing: -.6px; }
+.home-identity > span { color: #7f663d; font: 700 10px/1.5 Arial, sans-serif; letter-spacing: 1.6px; text-transform: uppercase; }
+.section-panel .home-summary { margin: 17px 0 0; font-size: 14px; line-height: 1.75; }
 .quest-list { border: 1.5px solid #5c5b3e; border-radius: 5px 7px 4px 6px; overflow: hidden; }
 .quest-list button { display: flex; gap: 13px; align-items: center; width: 100%; padding: 15px 13px; border: 0; background: #e8d6b2; color: #443c28; text-align: left; cursor: pointer; }
 .quest-list button + button { border-top: 1px solid #897c5455; }

@@ -1,8 +1,9 @@
 "use client";
 
 import { useRef, useState } from "react";
+import Image from "next/image";
 import { portfolio, type Destination } from "@/lib/portfolio";
-import { aboutDescription, awards, contact, education, experience, interests, journal, projects, sectionNotes, skillCategories, skills } from "@/lib/portfolio-content";
+import { aboutDescription, awards, contact, education, experience, homeProfile, interests, journal, projects, sectionNotes, skillCategories, skills } from "@/lib/portfolio-content";
 import DragonBall from "./DragonBall";
 import FieldIcon from "./FieldIcon";
 
@@ -32,9 +33,14 @@ export default function SectionPanel({ section, onClose, onNavigate }: Props) {
     <div className="field-rule" aria-hidden="true"><span>✦</span></div>
 
     {section === "home" && <>
-      <div className="home-illustration" aria-hidden="true"><span className="home-sun">☀</span><span className="home-kanji">亀</span><span className="home-caption">A LITTLE WORLD. A BIG ADVENTURE.</span></div>
-      <h2>Welcome to my corner of Earth.</h2>
-      <p>Hop on Nimbus and explore. Each landmark opens a different part of my work, toolkit, and story.</p>
+      <section className="home-profile" aria-label="Meet Aniruddha">
+        <div className="home-profile-top">
+          <div className="home-photo"><Image src="/images/aniruddha-home.jpeg" alt="Aniruddha in a red jersey in the mountains" fill sizes="480px" className="home-photo-image" /></div>
+          <div className="home-availability"><span className="home-open"><i aria-hidden="true" />Open to work</span>{homeProfile.availability.map(type => <span className="home-work-type" key={type}>{type}</span>)}</div>
+        </div>
+        <div className="home-identity"><h2>{portfolio.name}</h2><span>{homeProfile.title}</span></div>
+        <p className="home-summary">{homeProfile.summary}</p>
+      </section>
       <Divider label="YOUR NEXT QUEST" />
       <div className="quest-list">
         {([
