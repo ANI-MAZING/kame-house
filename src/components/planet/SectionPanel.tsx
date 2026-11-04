@@ -38,7 +38,7 @@ export default function SectionPanel({ section, onClose, onNavigate }: Props) {
           <ProfilePortrait />
           <div className="home-identity"><h2>{portfolio.name}</h2><span>{homeProfile.title}</span><div className="home-availability"><span className="home-open"><i aria-hidden="true" />Open to work</span><span className="home-work-type">{homeProfile.availability.join(" · ")}</span></div></div>
         </div>
-        <ul className="home-summary">{homeProfile.summary.map(point => <li key={point}>{point}</li>)}<li>Creator of {homeProfile.featured.map((project, index) => <span key={project.name}>{index > 0 && " and "}<a href={project.href} target="_blank" rel="noopener noreferrer">{project.name}</a></span>)}. {homeProfile.builderNote}</li></ul>
+        <ul className="home-summary">{homeProfile.summary.map(point => <li key={point}>{point}</li>)}<li>Creator of {homeProfile.featured.map((project, index) => <span key={project.name}>{index > 0 && (index === homeProfile.featured.length - 1 ? " and " : ", ")}{project.href ? <a href={project.href} target="_blank" rel="noopener noreferrer">{project.name}</a> : <strong>{project.name}</strong>}{project.milestone && ` (${project.milestone})`}</span>)}. {homeProfile.builderNote}</li></ul>
       </section>
       <Divider label="YOUR NEXT QUEST" />
       <div className="quest-list">

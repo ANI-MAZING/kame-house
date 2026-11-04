@@ -19,8 +19,9 @@ export const homeProfile = {
     "Passionate about exploring applied AI, blockchain, and new technologies — turning ideas into thoughtful, usable products.",
   ],
   featured: [
-    { name: "SendMyBill", href: "https://aniruddhagharat.me/project/sendmybill" },
-    { name: "GoGym", href: "https://aniruddhagharat.me/project/gogym" },
+    { name: "OrbitOps", href: null, milestone: "100+ users" },
+    { name: "SendMyBill", href: "https://aniruddhagharat.me/project/sendmybill", milestone: null },
+    { name: "GoGym", href: "https://aniruddhagharat.me/project/gogym", milestone: null },
   ],
   builderNote: "Scaling Hyperlane Studio with 5+ clients, alongside 10+ hackathons and 3+ wins.",
   availability: ["Full-time", "Freelance", "Internship"],
