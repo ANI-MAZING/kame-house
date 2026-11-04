@@ -228,7 +228,17 @@ button:focus-visible, a:focus-visible { outline: 2px solid #f5b634; outline-offs
 .postscript { display: flex; align-items: center; gap: 15px; margin-top: 30px; color: #89734b; }
 .section-panel .postscript p { margin: 0; font-size: 14px; font-style: italic; }
 .home-profile-top { display: flex; align-items: center; gap: 17px; }
-.home-photo { position: relative; flex: 0 0 40%; aspect-ratio: 1; overflow: hidden; border: 1.5px solid #746341; border-radius: 7px 9px 6px 8px; background: #c4c2a6; box-shadow: 3px 4px 0 #816b3920; }
+.home-photo { position: relative; flex: 0 0 40%; aspect-ratio: 1; perspective: 700px; border-radius: 7px 9px 6px 8px; box-shadow: 3px 4px 0 #816b3920; }
+.portrait-turn { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform .65s cubic-bezier(.4,.05,.2,1); }
+.home-photo.is-flipped .portrait-turn { transform: rotateY(180deg); }
+.portrait-face { position: absolute; inset: 0; overflow: hidden; border: 1.5px solid #746341; border-radius: 7px 9px 6px 8px; background: #fff; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.portrait-back { transform: rotateY(180deg); background: #c4c2a6; }
+.portrait-goku { object-fit: contain; padding: 7px; }
+.portrait-flip { position: absolute; top: 6px; right: 6px; z-index: 2; display: grid; place-items: center; width: 28px; height: 28px; padding: 5px; border: 1px solid #75624388; border-radius: 50%; background: #fff7e8ec; color: #5e593e; box-shadow: 0 2px 5px #392c1520; cursor: pointer; }
+.portrait-flip svg { width: 16px; height: 16px; }
+.portrait-flip:hover { background: #ffe3a0; }
+.portrait-flip:active { transform: scale(.94); }
+@media (prefers-reduced-motion: reduce) { .portrait-turn { transition: none; } }
 .home-photo .home-photo-image { object-fit: cover; object-position: center bottom; transform: scale(2.4); transform-origin: 66% 55%; }
 .home-availability { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; margin-top: 15px; }
 .home-open { display: flex; align-items: center; gap: 6px; margin-bottom: 3px; color: #52603c; font: 700 10px/1.4 Arial, sans-serif; white-space: nowrap; }
