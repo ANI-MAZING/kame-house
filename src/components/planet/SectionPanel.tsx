@@ -41,8 +41,6 @@ export default function SectionPanel({ section, onClose, onNavigate }: Props) {
         </div>
         <ul className="home-summary">{homeProfile.summary.map(point => <li key={point}>{point}</li>)}<li>Creator of {homeProfile.featured.map((project, index) => <span key={project.name}>{index > 0 && (index === homeProfile.featured.length - 1 ? " and " : ", ")}{project.href ? <a href={project.href} target="_blank" rel="noopener noreferrer">{project.name}</a> : <strong>{project.name}</strong>}{project.milestone && ` (${project.milestone})`}</span>)}. {homeProfile.builderNote}</li></ul>
       </section>
-      <Divider label="FROM THE WORKSHOP" />
-      <button className="home-featured-project" onClick={() => onNavigate("projects")} aria-label="Explore Orange, my featured project"><div className="home-featured-cover"><Image src={projects[0].cover} alt="Orange’s radial file conversion wheel for Mac" fill sizes="480px" /></div><span><strong>Orange</strong><small>Native Mac app · 100+ users</small><FieldIcon name="arrow" /></span></button>
       <Divider label="YOUR NEXT QUEST" />
       <div className="quest-list">
         {([

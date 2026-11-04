@@ -191,10 +191,11 @@ button:focus-visible, a:focus-visible { outline: 2px solid #f5b634; outline-offs
 .ability-foot b { padding: 3px 8px; border: 1px solid #788152; border-radius: 4px; background: #adb782; color: #41492e; font-weight: 500; }
 .section-panel .field-small { font-size: 13px; line-height: 1.7; color: #75674b; }
 .experience-list { list-style: none; margin: 23px 0 0; padding: 0; }
-.experience-list li { position: relative; display: grid; grid-template-columns: 30px 1fr; gap: 15px; padding: 0 0 32px; }
-.experience-list li:not(:last-child)::before { content: ""; position: absolute; left: 14px; top: 29px; bottom: 0; border-left: 1px dashed #887950; }
+.experience-list > li { position: relative; display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 15px; padding: 0 0 32px; }
+.experience-list > li > div { min-width: 0; }
+.experience-list > li:not(:last-child)::before { content: ""; position: absolute; left: 14px; top: 29px; bottom: 0; border-left: 1px dashed #887950; }
 .timeline-node { display: grid; place-items: center; width: 29px; height: 29px; border: 1.5px solid #5c5b3e; border-radius: 5px 8px 4px 7px; background: #b4b986; color: #515b33; font: 600 10px/1 Arial, sans-serif; }
-.experience-list li > div > small { display: block; margin: 1px 0 7px; color: #8a724f; font: 10px/1.3 Arial, sans-serif; letter-spacing: .5px; }
+.experience-list > li > div > small { display: block; margin: 1px 0 7px; color: #8a724f; font: 10px/1.3 Arial, sans-serif; letter-spacing: .5px; }
 .section-panel .experience-list h2 { font-size: 20px; margin-bottom: 4px; }
 .experience-company { font: 11px/1.4 Arial, sans-serif; color: #6f634c; }
 .section-panel .experience-list p { margin: 12px 0 15px; font-size: 14px; }
@@ -327,8 +328,8 @@ button:focus-visible, a:focus-visible { outline: 2px solid #f5b634; outline-offs
 @media (max-width: 760px) { .has-panel .nimbus-console:not(.is-open) { display: none; } .nimbus-card { left: 14px; right: 14px; width: auto; max-width: none; max-height: calc(100dvh - 190px); } .nimbus-launcher { left: 53px; bottom: 14px; } .nimbus-close { width: 30px; height: 30px; } }
 
 /* Real portfolio covers and milestone photographs. */
-.project-cover, .home-featured-cover { position: relative; aspect-ratio: 16 / 10; background: #f6f2e8; overflow: hidden; border-bottom: 1px solid #a48f6755; }
-.project-cover img, .home-featured-cover img { object-fit: contain; }
+.project-cover { position: relative; aspect-ratio: 16 / 10; background: #f6f2e8; overflow: hidden; border-bottom: 1px solid #a48f6755; }
+.project-cover img { object-fit: contain; }
 .project-context { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 12px; color: #8a7755; font: 8px/1.5 Arial, sans-serif; letter-spacing: .7px; }
 .project-context span:first-child { flex-shrink: 0; }
 .project-context span:last-child { text-align: right; }
@@ -338,12 +339,6 @@ button:focus-visible, a:focus-visible { outline: 2px solid #f5b634; outline-offs
 .project-story[open] summary span { transform: rotate(45deg); }
 .project-story h3 { margin: 12px 0 0; font: 700 14px/1.4 Georgia, serif; }
 .section-panel .project-story p { white-space: pre-line; font-size: 13px; line-height: 1.7; }
-.home-featured-project { display: block; width: 100%; padding: 0; overflow: hidden; border: 1.5px solid #746341; border-radius: 7px; background: #eee0bd; color: #514730; text-align: left; cursor: pointer; }
-.home-featured-project > span { position: relative; display: block; padding: 13px; }
-.home-featured-project strong { display: block; font: 700 20px/1.3 Georgia, serif; }
-.home-featured-project small { display: block; margin-top: 3px; color: #85704e; font: 10px/1.5 Arial, sans-serif; }
-.home-featured-project svg { position: absolute; right: 15px; top: 22px; width: 20px; height: 20px; }
-.home-featured-project:hover { background: #e3d4aa; }
 .journal-events { display: grid; gap: 23px; }
 .journal-event { overflow: hidden; border: 1.5px solid #7b6845; border-radius: 7px 9px 6px 8px; background: #efe0bb; }
 .journal-event-image { position: relative; aspect-ratio: 16 / 10; background: #ded1ac; }
