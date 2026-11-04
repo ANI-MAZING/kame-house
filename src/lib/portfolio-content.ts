@@ -19,7 +19,7 @@ export const homeProfile = {
     "Passionate about exploring applied AI, blockchain, and new technologies — turning ideas into thoughtful, usable products.",
   ],
   featured: [
-    { name: "OrbitOps", href: null, milestone: "100+ users" },
+    { name: "Orange", href: "https://orangeformac.site", milestone: "Mac file converter · 100+ users" },
     { name: "SendMyBill", href: "https://aniruddhagharat.me/project/sendmybill", milestone: null },
     { name: "GoGym", href: "https://aniruddhagharat.me/project/gogym", milestone: null },
   ],
