@@ -103,7 +103,7 @@ export default function SectionPanel({ section, onClose, onNavigate }: Props) {
       <h2>Have an idea in mind?</h2><p>A project, a collaboration, or a good conversation—there’s always room for a new adventure.</p>
       <Divider label="OPEN A CHANNEL" />
       <a className="contact-email" href={`mailto:${contact.email}`}><FieldIcon name="mail" /><span><small>Email</small><strong>{contact.email}</strong></span><span aria-hidden="true">↗</span></a>
-      <div className="contact-socials"><a href={contact.github} target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a><a href={contact.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn <span aria-hidden="true">↗</span></a></div>
+      <div className="contact-socials">{[["GitHub", contact.github], ["LinkedIn", contact.linkedin], ["X / Twitter", contact.twitter], ["Website", contact.website]].map(([label, href]) => <a key={label} href={href} target="_blank" rel="noopener noreferrer">{label} <span aria-hidden="true">↗</span></a>)}</div>
       <div className="postscript"><span aria-hidden="true">✦</span><p>Thanks for stopping by my little world.</p></div>
     </>}
 

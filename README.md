@@ -109,7 +109,7 @@ Each destination opens a floating parchment card at about 32% of the desktop vie
 - Experience: Studio Manasi Doshi internship, Google Student Ambassador work, and hackathon awards.
 - Skills: square icons, All/Web/Backend/Cloud/AI/Tools filters, and related technologies from the resume.
 - Journal: Orange’s launch, founding Hyperlane Studio, the AQVH finals, and Google GenAI mentoring, with original artwork/event photos and expandable field notes. No event dates are invented.
-- Contact: the resume’s actual email, GitHub, and LinkedIn links.
+- Contact: the verified email, GitHub, LinkedIn, X/Twitter, and personal website links. Social profiles were checked against the Framer Contacts List; email uses `mailto:` and external destinations open in a new tab.
 
 `src/components/planet/SectionPanel.tsx` owns the presentation; `src/lib/portfolio-content.ts` holds replaceable copy and cards. `FieldIcon.tsx` supplies the square-icon illustrations. `src/lib/section-engagement.ts` accepts only `preview`, `visit`, and `arrive` for popup selection. Passive `nearby` events drive the landing hint only; they cannot open, replace, or reopen a popup. Hover requires a paused pointer, rechecks its target, and is suppressed during flight and drags. Regression tests cover these rules.
 

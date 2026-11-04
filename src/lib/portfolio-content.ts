@@ -39,6 +39,7 @@ export const contact = {
   email: "aniruddha.pixels@gmail.com",
   github: "https://github.com/ANI-MAZING",
   linkedin: "https://www.linkedin.com/in/aniruddha-gharat-2024741b4/",
+  twitter: "https://x.com/Anirudhgharat",
   website: "https://aniruddhagharat.me/",
 };
 
