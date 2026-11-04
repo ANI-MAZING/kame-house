@@ -64,7 +64,7 @@ A blue Dragon Ball header follows the supplied reference, with the turtle emblem
 - `public/models/kid-goku-nimbus.glb`: Kid Goku and Nimbus, including textures.
 - `public/models/README.md`: original creator, source, and CC BY 4.0 license.
 
-The section content is transcribed from the supplied resume: Folio, SendMyBill, Lynk, two work roles, VESIT education, technical skills, hackathon awards, and the actual contact/profile links. The portrait remains a placeholder and the journal is marked as coming soon; no articles were supplied. The full resume PDF and its phone number are not copied into public assets. Editable data lives in `src/lib/portfolio-content.ts`.
+Section content comes from the supplied resume, personal introduction, event references, and the Framer portfolio CMS. Home includes the supplied reversible portrait. About keeps its separate placeholder. The full resume PDF and its phone number are not copied into public assets. Editable profile and event data lives in `src/lib/portfolio-content.ts`; the project catalog lives in `src/lib/project-catalog.ts`.
 
 ## Technical notes
 
@@ -105,13 +105,15 @@ Each destination opens a floating parchment card at about 32% of the desktop vie
 
 - Home: a square portrait card on the left with name, Creative Developer title, and work availability to its right. The supplied Goku illustration is the front; the mountain photo is the back. A small circular button inside the top-right corner flips it on click or keyboard activation, with an immediate swap for reduced motion. Three short summary bullets introduce the developer, interests, products, studio, and supplied builder milestones, followed by linked exploration quests. `homeProfile` in the content file holds the replaceable text. Next.js optimizes image delivery; the photo framing uses CSS so the original is preserved. `ProfilePortrait.tsx` owns the flip interaction.
 - About: portrait placeholder, a short resume-based bio, VESIT education, interests, and Projects/Contact shortcuts.
-- Projects: Folio, SendMyBill, and Lynk, with resume-backed summaries, technology tags, and original project links.
+- Projects: Orange first, followed by all eight Framer CMS projects—Folio, SendMyBill, GoGym, Lynk, QKD Xplore, SnapUI, Vorde, and Auspex Enterprises. Cards include real cover images, live links, client/year metadata where supplied, tech stacks, and expandable overview/results copy.
 - Experience: Studio Manasi Doshi internship, Google Student Ambassador work, and hackathon awards.
 - Skills: square icons, All/Web/Backend/Cloud/AI/Tools filters, and related technologies from the resume.
-- Journal: a coming-soon state until real writing is supplied.
+- Journal: Orange’s launch, founding Hyperlane Studio, the AQVH finals, and Google GenAI mentoring, with original artwork/event photos and expandable field notes. No event dates are invented.
 - Contact: the resume’s actual email, GitHub, and LinkedIn links.
 
 `src/components/planet/SectionPanel.tsx` owns the presentation; `src/lib/portfolio-content.ts` holds replaceable copy and cards. `FieldIcon.tsx` supplies the square-icon illustrations. `src/lib/section-engagement.ts` accepts only `preview`, `visit`, and `arrive` for popup selection. Passive `nearby` events drive the landing hint only; they cannot open, replace, or reopen a popup. Hover requires a paused pointer, rechecks its target, and is suppressed during flight and drags. Regression tests cover these rules.
+
+Project and event assets were read from the [supplied Framer project](https://framer.com/projects/Aniruddha-Portfolio--CjBI4llk2nYeCehPaSEs-8r7Rg) using the official Framer agent connection. No Framer content was edited or published. Original cover images are stored in `public/images/projects/` and event photos in `public/images/journal/`, delivered through Next.js Image optimization. Orange uses the supplied marketing image and release notes; its 100+ users figure follows the user's newer update rather than the older 50+ figure in the screenshot. Home also features Orange visually before the exploration quests. Nimbus recognizes the newly imported product names as Projects commands.
 
 ## Neighborhood scenery
 

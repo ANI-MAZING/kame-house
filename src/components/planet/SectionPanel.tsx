@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import Image from "next/image";
 import { portfolio, type Destination } from "@/lib/portfolio";
 import { aboutDescription, awards, contact, education, experience, homeProfile, interests, journal, projects, sectionNotes, skillCategories, skills } from "@/lib/portfolio-content";
 import DragonBall from "./DragonBall";
@@ -40,6 +41,8 @@ export default function SectionPanel({ section, onClose, onNavigate }: Props) {
         </div>
         <ul className="home-summary">{homeProfile.summary.map(point => <li key={point}>{point}</li>)}<li>Creator of {homeProfile.featured.map((project, index) => <span key={project.name}>{index > 0 && (index === homeProfile.featured.length - 1 ? " and " : ", ")}{project.href ? <a href={project.href} target="_blank" rel="noopener noreferrer">{project.name}</a> : <strong>{project.name}</strong>}{project.milestone && ` (${project.milestone})`}</span>)}. {homeProfile.builderNote}</li></ul>
       </section>
+      <Divider label="FROM THE WORKSHOP" />
+      <button className="home-featured-project" onClick={() => onNavigate("projects")} aria-label="Explore Orange, my featured project"><div className="home-featured-cover"><Image src={projects[0].cover} alt="Orange’s radial file conversion wheel for Mac" fill sizes="480px" /></div><span><strong>Orange</strong><small>Native Mac app · 100+ users</small><FieldIcon name="arrow" /></span></button>
       <Divider label="YOUR NEXT QUEST" />
       <div className="quest-list">
         {([
@@ -62,10 +65,10 @@ export default function SectionPanel({ section, onClose, onNavigate }: Props) {
     </>}
 
     {section === "projects" && <>
-      <p>Three products from the workshop: turning resumes into portfolios, simplifying invoicing, and building developer profiles.</p>
+      <p>Native apps, full-stack products, experiments, and client work. Orange leads the collection, followed by eight projects from my portfolio.</p>
       <div className="project-list">{projects.map(project => <article className={`project-card project-${project.kind}`} key={project.id}>
-        <div className="project-preview" aria-hidden="true"><span className="project-number">QUEST {project.id}</span><FieldIcon name={project.kind} /><div className="preview-lines"><i /><i /><i /></div><small>PERSONAL PROJECT</small></div>
-        <div className="project-copy"><h2>{project.title}</h2><span className="project-subtitle">{project.subtitle}</span><p>{project.description}</p><ul className="field-highlights">{project.highlights.map(item => <li key={item}>{item}</li>)}</ul><div className="field-tags">{project.tags.map(tag => <span key={tag}>{tag}</span>)}</div><a href={project.href} target="_blank" rel="noopener noreferrer">View project <span aria-hidden="true">↗</span></a></div>
+        <div className="project-cover"><Image src={project.cover} alt={`${project.title} project preview`} fill sizes="480px" /></div>
+        <div className="project-copy"><div className="project-context"><span>QUEST {project.id}</span><span>{[project.client, project.year, project.status].filter(Boolean).join(" · ")}</span></div><h2>{project.title}</h2><span className="project-subtitle">{project.subtitle}</span><p>{project.description}</p>{!!project.highlights.length && <ul className="field-highlights">{project.highlights.map(item => <li key={item}>{item}</li>)}</ul>}<div className="field-tags">{project.tags.map(tag => <span key={tag}>{tag}</span>)}</div><details className="project-story"><summary>Behind the build <span aria-hidden="true">+</span></summary><h3>The work</h3><p>{project.overview}</p><h3>The outcome</h3><p>{project.results}</p></details><a href={project.href} target="_blank" rel="noopener noreferrer">View project <span aria-hidden="true">↗</span></a></div>
       </article>)}</div>
     </>}
 
@@ -92,9 +95,8 @@ export default function SectionPanel({ section, onClose, onNavigate }: Props) {
     {section === "experience" && <><Divider label="HACKATHONS & AWARDS" /><div className="awards-list">{awards.map(award => <article key={award.title}><span aria-hidden="true">✦</span><div><h2>{award.href ? <a href={award.href} target="_blank" rel="noopener noreferrer">{award.title} ↗</a> : award.title}</h2><p>{award.description}</p></div></article>)}</div></>}
 
     {section === "journal" && <>
-      <p>Sketches, experiments, and lessons from the space between an idea and a finished thing.</p>
-      {!journal.length && <div className="journal-empty"><FieldIcon name="book" /><h2>Notes in the making</h2><p>Project notes, experiments, and lessons will appear here. Check back for the next chapter.</p></div>}
-      {!!journal.length && <div className="journal-list">{journal.map(entry => <details key={entry.id}><summary><span className="journal-number">{entry.id}</span><span><small>{entry.category}</small><strong>{entry.title}</strong></span><span className="journal-plus" aria-hidden="true">+</span></summary><p className="journal-excerpt">{entry.excerpt}</p><p>{entry.body}</p></details>)}</div>}
+      <p>Launches, hackathons, and the people I’ve learned with along the way.</p>
+      <div className="journal-events">{journal.map(entry => <article className="journal-event" key={entry.id}><div className="journal-event-image"><Image src={entry.image} alt={entry.title} fill sizes="480px" /></div><div className="journal-event-copy"><span className="journal-event-category">{entry.category} · FIELD NOTE {entry.id}</span><h2>{entry.title}</h2><p>{entry.excerpt}</p><details className="project-story"><summary>Read the story <span aria-hidden="true">+</span></summary><p>{entry.body}</p></details>{entry.href && <a className="journal-event-link" href={entry.href} target="_blank" rel="noopener noreferrer">{entry.linkLabel} <span aria-hidden="true">↗</span></a>}</div></article>)}</div>
       <Divider label="FROM THE NOTEBOOK" /><div className="notebook-note"><FieldIcon name="book" /><p>Leave room for the unfinished ideas. Sometimes they become the interesting ones.</p></div>
     </>}
 

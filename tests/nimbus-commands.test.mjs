@@ -17,6 +17,10 @@ test("lighting and map commands route independently from navigation", () => {
   assert.deepEqual(parseNimbusCommand("Switch to daylight"), { kind: "lighting", night: false });
   assert.deepEqual(parseNimbusCommand("Show the whole planet"), { kind: "overview" });
 });
+test("the imported portfolio products are reachable by their names", () => {
+  for (const name of ["Orange", "GoGym", "QKD Xplore", "SnapUI", "Vorde", "Auspex Enterprises"])
+    assert.deepEqual(parseNimbusCommand(`Show ${name}`), { kind: "visit", key: "projects" });
+});
 test("negated, ambiguous, unsupported, and unrelated requests do not execute commands", () => {
   for (const text of ["", "Don't open projects", "Open skills and projects", "Open projects and enable night mode", "Day and night mode", "Give a summary about someone else", "What is his favorite food?", "a".repeat(241)]) {
     assert.deepEqual(parseNimbusCommand(text), { kind: "unknown" }, text);

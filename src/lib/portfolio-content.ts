@@ -26,7 +26,7 @@ export const homeProfile = {
   builderNote: "Scaling Hyperlane Studio with 5+ clients, alongside 10+ hackathons and 3+ wins.",
   availability: ["Full-time", "Freelance", "Internship"],
 };
-export const developerSummary = "Aniruddha Gharat builds full-stack web products with React, TypeScript, and applied AI. His projects include Folio, SendMyBill, and Lynk. He worked as a Frontend Engineer Intern at Studio Manasi Doshi and as a Google Student Ambassador, leading workshops on Gemini, LLMs, and RAG. His background includes engineering at VESIT, University of Mumbai, and a second-place finish at the AO Learn hackathon.";
+export const developerSummary = "Aniruddha Gharat builds full-stack web products with React, TypeScript, and applied AI. His products include Orange, a Mac file converter with 100+ users, plus Folio, SendMyBill, GoGym, and Lynk. He worked as a Frontend Engineer Intern at Studio Manasi Doshi and as a Google Student Ambassador, leading workshops on Gemini, LLMs, and RAG. His background includes engineering at VESIT, University of Mumbai, and a second-place finish at the AO Learn hackathon.";
 export const interests = ["Full-stack web", "Applied AI", "Developer tools"];
 export const education = {
   degree: "Bachelor of Engineering",
@@ -42,20 +42,7 @@ export const contact = {
   website: "https://aniruddhagharat.me/",
 };
 
-export const projects = [
-  { id: "01", title: "Folio", subtitle: "Resume to Portfolio", kind: "spark",
-    description: "A full-stack app that turns an uploaded resume PDF into an editable, shareable portfolio at a public username URL.",
-    highlights: ["Schema-constrained Gemini parsing with Zod validation and model fallbacks.", "Five templates, live editing, device previews, JWT authentication, and GridFS storage."],
-    tags: ["TanStack Start", "React 19", "TypeScript", "MongoDB", "Gemini API", "Zod"], href: "https://folio.aniruddhagharat.me" },
-  { id: "02", title: "SendMyBill", subtitle: "Invoice Management SaaS", kind: "cloud",
-    description: "A multi-tenant invoicing platform used by 5+ agency owners and founders, with client management, multi-currency invoices, branding, and PDF export.",
-    highlights: ["Per-user data isolation through PostgreSQL Row Level Security and Supabase authentication.", "Vitest coverage for invoice logic; GitHub Actions runs typecheck, lint, tests, and builds on pull requests."],
-    tags: ["React", "TypeScript", "Supabase", "PostgreSQL", "Vitest", "GitHub Actions"], href: "https://sendmybill.aniruddhagharat.me/" },
-  { id: "03", title: "Lynk", subtitle: "Link-in-Bio for Developers", kind: "code",
-    description: "A bento-grid developer profile builder with drag, drop, and resize controls, plus server-rendered public pages at /username.",
-    highlights: ["GitHub contribution heatmaps, pinned repositories, and server-side link previews.", "Supabase authentication and location/weather blocks with validated server-function inputs."],
-    tags: ["TanStack Start", "React 19", "TypeScript", "Supabase", "Tailwind CSS", "dnd-kit"], href: "https://mylynk-chi.vercel.app" },
-] as const;
+export { projects } from "./project-catalog";
 
 export const skillCategories = ["All", "Web", "Backend", "Cloud", "AI", "Tools"] as const;
 export const skills = [
@@ -94,5 +81,10 @@ export const awards = [
   { title: "Finalist · Amaravati Quantum Valley", description: "Finalist among 200+ teams. Participated in 10+ hackathons overall.", href: null },
 ];
 
-// No published articles were supplied. Keep the journal honest until writing is added.
-export const journal: { id: string; title: string; category: string; excerpt: string; body: string }[] = [];
+/** Milestone notes from the supplied events and Orange release details; no dates invented. */
+export const journal = [
+  { id: "01", title: "Shipping Orange for Mac", category: "Product", image: "/images/projects/orange-hero.png", excerpt: "From a drag-and-convert idea to a native Mac app used by 100+ people.", body: "Built and shipped Orange as a menu-bar file converter: drag a file, press a trigger key, and release over a format on the radial wheel. Conversion stays on the device, using native macOS frameworks and optional ffmpeg or LibreOffice helpers. Releases v1.0.0 and v1.0.1 added DMG distribution, Sparkle updates, XCTest conversion checks, and macOS CI.", href: "https://orangeformac.site", linkLabel: "Explore Orange" },
+  { id: "02", title: "Launching Hyperlane Studio", category: "Business", image: "/images/journal/event-1.png", excerpt: "A product-first development studio for startups, SaaS, and AI products.", body: "Founded Hyperlane Studio to bring design and development together, building websites and scalable digital products with a focus on clarity and conversion. The journey now includes work with 5+ clients, from UX decisions through deployment.", href: "https://www.hyperlanestudio.in", linkLabel: "Visit the studio" },
+  { id: "03", title: "Reaching the AQVH finals", category: "Education", image: "/images/journal/event-2.jpeg", excerpt: "Our team advanced to the Amaravati Quantum Valley Hackathon finals among 200+ competing groups.", body: "Built QKD Xplore, an educational virtual lab that makes Quantum Key Distribution easier to understand through 3D animations and real-time protocol simulations. I worked on the product design, interactive visualizations, and development, helping turn an abstract quantum concept into an approachable learning experience.", href: "https://qkd-xplore.onrender.com/", linkLabel: "Explore QKD Xplore" },
+  { id: "04", title: "Mentoring with Google GenAI", category: "Volunteering", image: "/images/journal/event-3.jpg", excerpt: "Helping students and colleagues explore Gemini and generative AI through hands-on workshops.", body: "Volunteered as a mentor during the Google Student Ambassador program, guiding students and colleagues on using Gemini and generative AI tools. The workshops covered AI-native tools, large language models, and Retrieval-Augmented Generation, with a focus on helping attendees start building.", href: null, linkLabel: null },
+];

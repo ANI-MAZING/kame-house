@@ -10,7 +10,7 @@ export type NimbusIntent =
 const aliases: Record<Destination, readonly string[]> = {
   home: ["home", "kame house", "base camp"],
   about: ["about", "about me", "childhood home", "gokus childhood home"],
-  projects: ["projects", "project", "work", "capsule corp", "capsule corporation", "folio", "sendmybill", "send my bill", "lynk"],
+  projects: ["projects", "project", "work", "capsule corp", "capsule corporation", "orange", "folio", "sendmybill", "send my bill", "gogym", "go gym", "lynk", "qkd xplore", "snapui", "snap ui", "vorde", "auspex", "auspex enterprises"],
   experience: ["experience", "work experience", "career", "world tournament", "martial arts tournament", "tournament"],
   skills: ["skills", "skill", "toolkit", "dendes lookout", "dende lookout", "lookout", "kamis temple"],
   journal: ["journal", "notes", "writing", "time chamber", "hyperbolic time chamber"],
