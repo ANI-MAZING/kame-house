@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import DragonBall from "./DragonBall";
+import VisitorBadge from "./VisitorBadge";
 import { portfolio, type Destination } from "@/lib/portfolio";
 import { commandPlanet } from "@/lib/planet-events";
 import { sectionFromEngagement } from "@/lib/section-engagement";
@@ -45,7 +45,7 @@ export default function WorldNavigation() {
       </button>)}
     </nav>
     <div className="world-contact">
-      <span className="header-dragon-ball"><DragonBall stars={4} /></span>
+      <VisitorBadge />
       <button onClick={() => navigate("contact")}>Talk to me</button>
     </div>
   </header>;

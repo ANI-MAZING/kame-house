@@ -72,6 +72,12 @@ Section content comes from the supplied resume, personal introduction, event ref
 
 Vercel Web Analytics is mounted once in the root layout using `@vercel/analytics/next`. Enable Web Analytics for the Vercel project and deploy to collect visits, page views, referrers, and device/country breakdowns. Development uses the SDK's debug mode. This integration uses ordinary page tracking; it does not send Nimbus input or custom interaction events. The globe's hash-based sections share the `/` page rather than becoming separate Next.js routes. View the dashboard at https://vercel.com/ani-mazings-projects/kame-house/analytics.
 
+The navbar's Dragon Ball visitor badge reads the production visitor total since tracking began from Vercel's [Web Analytics API](https://vercel.com/docs/analytics/web-analytics-api), through `/api/visitors`. It uses the `visitors` metric, not page views or people currently online. Vercel resets its anonymous visitor identifiers daily, so this is Vercel's reported total rather than a count of distinct humans across all days.
+
+To connect the badge, add `VERCEL_ANALYTICS_TOKEN` as a server-side environment variable in the Vercel project's settings and redeploy. Use a Vercel access token that can read this project's analytics. For local development, copy `.env.example` to `.env.local`, set the token, and restart the dev server. Never use a `NEXT_PUBLIC_` prefix or commit the token. The project and team default to `kame-house` and `ani-mazings-projects`; the example lists environment variables for overriding them.
+
+The server caches successful upstream results for five minutes and exposes only `{ visitors }`. The badge refreshes every five minutes while the page is visible. Missing credentials or provider errors show a dash instead of a fabricated count; a previously loaded count is retained if a later refresh fails. The badge stacks above Contact on phones so it does not crowd the name or navigation.
+
 - Next.js App Router with a browser-only dynamically imported WebGL scene.
 - Framer imports and editor-only code are removed; component defaults work with React 19.
 - Three.js 0.165.0 and its add-ons load from the installed package rather than a CDN.
