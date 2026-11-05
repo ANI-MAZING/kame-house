@@ -36,18 +36,15 @@ button:focus-visible, a:focus-visible { outline: 2px solid #f5b634; outline-offs
 .dragon-world .tp-btn { width: 30px; height: 30px; border: 1px solid #ffffff45; border-radius: 8px; background: transparent; backdrop-filter: none; box-shadow: none; color: var(--control-ink, #123854); transition: background .18s, border-color .18s; }
 .dragon-world .tp-btn svg { width: 15px; height: 15px; filter: drop-shadow(0 1px 1px #ffffff40); }
 .dragon-world .tp-btn:hover { background: #ffffff21; border-color: #ffffffa6; }
-.dragon-world .tp-help { left: 57px; bottom: 18px; max-width: calc(100vw - 74px); border: 1px solid #ffffff63; background: #fff8e9db; backdrop-filter: blur(12px); box-shadow: 0 6px 22px #0c335918; padding: 13px; font-size: 11px; gap: 8px 12px; }
+.dragon-world .tp-help { left: 57px; bottom: 72px; max-width: calc(100vw - 74px); max-height: calc(100dvh - 180px); overflow-y: auto; border: 1px solid #ffffff63; background: #fff8e9db; backdrop-filter: blur(12px); box-shadow: 0 6px 22px #0c335918; padding: 13px; font-size: 11px; gap: 8px 12px; }
 .dragon-world .tp-help a { grid-column: 1 / -1; color: #20557b; font-size: 10px; text-underline-offset: 3px; }
 .dragon-world .tp-tip { display: none; }
 .rider-retry { position: absolute; z-index: 7; top: 18px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 12px; width: max-content; max-width: calc(100% - 28px); padding: 12px 16px; border: 1px solid #e5c99e; border-radius: 12px; background: #fff4df; color: #142b47; font-size: 12px; }
 .rider-retry button { border: 0; background: #142b47; color: #fff4df; border-radius: 8px; padding: 7px 10px; cursor: pointer; }
-.credits-page { height: 100dvh; overflow: auto; padding: 40px max(24px, calc((100vw - 680px) / 2)); background: #fff7e4; color: #143753; }
-.credits-page h1 { font-family: Impact, "Arial Narrow", sans-serif; font-size: 38px; letter-spacing: .5px; font-weight: 400; margin: 32px 0 12px; }
-.credits-page > p { color: #577183; font-size: 14px; line-height: 1.7; }
-.credits-page ul { list-style: none; margin: 28px 0; padding: 0; }
-.credits-page li { display: grid; gap: 7px; padding: 18px 0; border-top: 1px solid #d5d9cd; font-size: 14px; }
-.credits-page li span { font-size: 12px; color: #69808b; }
-.credits-page a { color: inherit; text-underline-offset: 3px; }
+.tp-attribution { grid-column: 1 / -1; border-top: 1px solid #17405b24; padding-top: 8px; font-size: 10px; }
+.tp-attribution summary { cursor: pointer; color: #20557b; }
+.tp-attribution-list { max-height: min(160px, 28dvh); max-width: 280px; overflow-y: auto; overscroll-behavior: contain; }
+.tp-attribution-list p { margin: 9px 0; line-height: 1.5; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; } }
 
 
@@ -112,7 +109,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid #f5b634; outline-offs
   .tp-land-prompt { bottom: 22px; max-width: calc(100% - 100px); padding: 10px 13px; width: max-content; }
   .tp-land-prompt span { font-size: 11px; }
 }
-@media (max-width: 600px) { .dragon-world .tp-ctrl { left: 11px; bottom: 14px; gap: 6px; } .dragon-world .tp-help { left: 53px; bottom: 14px; } }
+@media (max-width: 600px) { .dragon-world .tp-ctrl { left: 11px; bottom: 14px; gap: 6px; } .dragon-world .tp-help { left: 53px; bottom: 72px; } }
 
 /* The world's handbook: ink, parchment, and muted game-menu colors. */
 .dragon-world { --field-width: clamp(350px, 32vw, 480px); --panel-gap: 20px; --paper: #f0dfba; --field-ink: #342f24; }
@@ -372,6 +369,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid #f5b634; outline-offs
 .virtual-key.key-s { grid-row: 2; grid-column: 2; }
 .virtual-key.key-d { grid-row: 2; grid-column: 3; }
 .dragon-world:has(.virtual-controls.is-visible) .tp-land-prompt { bottom: calc(170px + env(safe-area-inset-bottom, 0px)); }
+.dragon-world:has(.virtual-controls.is-visible) .tp-help { bottom: calc(204px + env(safe-area-inset-bottom, 0px)); max-height: calc(100dvh - 330px); }
 @media (max-width: 1024px), (any-pointer: coarse) {
   .virtual-control-toggle { left: 9px; bottom: calc(172px + env(safe-area-inset-bottom, 0px)); width: 44px; height: 44px; touch-action: manipulation; }
   .dragon-world:has(.virtual-controls.is-visible) .nimbus-launcher { bottom: calc(124px + env(safe-area-inset-bottom, 0px)); }

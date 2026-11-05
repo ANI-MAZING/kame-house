@@ -48,7 +48,7 @@ The supplied `DragonBall_Portfolio_Globe.tsx` is the base for `src/components/pl
 - The small transparent vertical controls at the lower left show keyboard help, change the view, toggle day/night, and enable ambient synthesized sound.
 - URL hashes support direct links and browser history: `#home`, `#about`, `#projects`, `#experience`, `#skills`, `#journal`, `#contact`.
 
-A blue Dragon Ball header follows the supplied reference, with the turtle emblem, yellow brush-shaped active tab, seven section links, and a “Talk to me” Contact shortcut. The footer remains removed. Floating labels, hover tooltips, rings, and gold hover tint are replaced by one solid nearby landing button. The help control links to model credits.
+A blue Dragon Ball header follows the supplied reference, with the turtle emblem, yellow brush-shaped active tab, seven section links, and a “Talk to me” Contact shortcut. The footer remains removed. Floating labels, hover tooltips, rings, and gold hover tint are replaced by one solid nearby landing button. The help control includes a collapsed list of 3D model sources.
 
 ## Customize
 
@@ -88,7 +88,7 @@ The server caches successful upstream results for five minutes and exposes only 
 
 ## Kid Goku and Nimbus
 
-“Son Goku and Kintoun Nimbus” by [Antouss](https://sketchfab.com/antouss), [source model](https://sketchfab.com/3d-models/son-goku-and-kintoun-nimbus-0e05229282e644ab978d7d9c09ab4ec2), is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The website also displays attribution on `/credits`, linked from the help control. The original GLB binary is preserved; runtime transforms normalize it to the flight controller. The original unlit painted textures are retained.
+“Son Goku and Kintoun Nimbus” by [Antouss](https://sketchfab.com/antouss), [source model](https://sketchfab.com/3d-models/son-goku-and-kintoun-nimbus-0e05229282e644ab978d7d9c09ab4ec2), is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The website also displays attribution inline under “3D model sources” in the help control. The original GLB binary is preserved; runtime transforms normalize it to the flight controller. The original unlit painted textures are retained.
 
 The loader waits for the character and textures before entry. Soft mist uses three drifting layers of fractal density, generated once on small canvases and animated with CSS. It dissolves over 2.3 seconds, revealing the entire globe. The uncovered globe holds for 1.1 seconds, then a four-second camera move eases along the planet toward Kame House. The Home handbook opens only at the end of that move. Valid section URLs use the same sequence toward their destination. Explicit navigation, dragging, zooming, or flight can interrupt the introduction; the camera hands its pose back to the normal controls. Reduced-motion settings use a brief fade and omit the travelling zoom. There is no entry button or drafting-sheet screen. Loading progress comes from the world; slow connections get a retry action rather than an artificial completion timer.
 
@@ -98,7 +98,7 @@ The rider leans and bobs with flight and hovers over landing pads. Nimbus uses r
 
 The source landmarks total approximately 220 MB. Their web copies total approximately 6 MB, with WebP textures and meshoptimizer geometry compression. The original Downloads files are untouched. The runtime decoder is bundled locally, and entry waits until the landmark models are loaded and rendered. Native scene backgrounds are removed to share the same sky, ocean, terrain, and lighting. Dende’s landing pad sits on the courtyard deck; the other pads follow their site surfaces or nearby terrain. Goku and Nimbus are scaled together to suit the imported architecture.
 
-Model credits are available at `/credits` through the help control and in `public/models/landmarks/CREDITS.md`. Dende’s Lookout is CC BY-NC 4.0; the other landmarks are CC BY 4.0, as recorded in their embedded metadata.
+Model attribution is available inline in the help control and in `public/models/landmarks/CREDITS.md`; there is no separate Credits page. Dende’s Lookout is CC BY-NC 4.0; the other landmarks are CC BY 4.0, as recorded in their embedded metadata.
 
 Opaque landmarks, terrain, and vegetation share a three-band cel ramp. Saturated blue skies, turquoise water, warm sunlight, and clearer shadows give the scene an anime palette. Goku and Nimbus retain their native proportions under one uniform scale, with adjusted landing height and a larger Kame House site.
 
@@ -127,7 +127,7 @@ Project and event assets were read from the [supplied Framer project](https://fr
 
 ## Neighborhood scenery
 
-The supplied Dragon Ball Style Home and Nave de Trunks are optimized into `public/models/scenery/` (about 400 KB combined). Eight seeded roadside home placements and one decorative Trunks ship share two loaded model resources. They do not replace the seven portfolio destinations. Geometry and textures are shared across home copies and disposed when the scene unmounts. Original Downloads files remain unchanged. Creator credits and source licenses are listed on `/credits` and in `public/models/scenery/CREDITS.md`.
+The supplied Dragon Ball Style Home and Nave de Trunks are optimized into `public/models/scenery/` (about 400 KB combined). Eight seeded roadside home placements and one decorative Trunks ship share two loaded model resources. They do not replace the seven portfolio destinations. Geometry and textures are shared across home copies and disposed when the scene unmounts. Original Downloads files remain unchanged. Creator attribution and source licenses are listed inline in the help control and in `public/models/scenery/CREDITS.md`.
 
 ## Talk to Nimbus
 

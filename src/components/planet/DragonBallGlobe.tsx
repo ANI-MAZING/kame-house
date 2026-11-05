@@ -11,6 +11,7 @@ import { landmarks, landmarkSource, nominalLandmarkHeight } from "@/lib/landmark
 import { loadLandmarkModel } from "./LandmarkModels"
 import { createCelRamp } from "./AnimeStyle"
 import { loadSceneryModel } from "./SceneryModels"
+import { createModelAttribution } from "./ModelAttribution"
 import { landmarkBounds, pickLandmark, nearbyLandmark } from "./LandmarkInteraction"
 import { entryCameraProgress } from "@/lib/entry-sequence"
 import { FlightInput, flightKeys, virtualControlsQuery } from "@/lib/flight-input"
@@ -1689,6 +1690,9 @@ function boot() {
                 soundBtn = mk(icons.off, "Play sound", () => setSound(!soundOn))
             helpEl = doc.createElement("div")
             helpEl.className = "tp-help"
+            helpEl.addEventListener("pointerdown", e => e.stopPropagation())
+            helpEl.addEventListener("click", e => e.stopPropagation())
+            helpEl.addEventListener("wheel", e => e.stopPropagation())
             helpEl.setAttribute("aria-hidden", "true")
             helpEl.inert = true
             helpEl.innerHTML = (coarse ? [
@@ -1707,7 +1711,8 @@ function boot() {
                 ["Esc", "Take off again"],
             ])
                 .map(([k, v]) => `<kbd>${k}</kbd><span>${v}</span>`)
-                .join("") + `<a href="/credits" target="_blank" rel="noopener noreferrer">Model credits ↗</a>`
+                .join("")
+            helpEl.append(createModelAttribution(doc))
             ui.appendChild(helpEl)
         }
         let tip = null
