@@ -6,6 +6,7 @@ import PlanetLoader from "./PlanetLoader";
 import WorldNavigation from "./WorldNavigation";
 import SectionPanel from "./SectionPanel";
 import NimbusConsole from "./NimbusConsole";
+import VirtualControls from "./VirtualControls";
 import { portfolio, type Destination } from "@/lib/portfolio";
 import { commandPlanet } from "@/lib/planet-events";
 import { sectionFromEngagement } from "@/lib/section-engagement";
@@ -80,6 +81,7 @@ export default function PlanetExperience() {
           timeOfDay="day" loaderTitle={portfolio.name} loaderSubtitle={portfolio.subtitle} />
       </div>
       {section && <SectionPanel key={section} section={section} onClose={closePanel} onNavigate={navigate} />}
+      <VirtualControls blocked={!!section || nimbusOpen} />
       <NimbusConsole open={nimbusOpen} onOpen={() => setNimbusOpen(true)} onClose={closeNimbus} onNavigate={key => { setNimbusOpen(false); navigate(key); }}
         onOverview={() => { setSection(null); commandPlanet({ type: "overview" }); }} />
       <PlanetLoader />

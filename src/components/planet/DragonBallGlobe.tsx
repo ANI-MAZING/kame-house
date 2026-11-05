@@ -13,6 +13,7 @@ import { createCelRamp } from "./AnimeStyle"
 import { loadSceneryModel } from "./SceneryModels"
 import { landmarkBounds, pickLandmark, nearbyLandmark } from "./LandmarkInteraction"
 import { entryCameraProgress } from "@/lib/entry-sequence"
+import { FlightInput, flightKeys, virtualControlsQuery } from "@/lib/flight-input"
 
 const ADDONS = [
     "postprocessing/EffectComposer",
@@ -1566,7 +1567,8 @@ function boot() {
         if (!isFinite(sp.h.x)) sp.h.set(1, 0, 0)
         sp.alt = groundAt(sp.u) + HOVER
         let pilot = { mode: "wander" } // wander | hover | manual | takeoff | goto | land | landed
-        const keys = new Set()
+        const flightInput = new FlightInput()
+        const keys = flightInput.keys
 
         // ---------- DOM UI
         const ui = doc.createElement("div")
@@ -1613,7 +1615,7 @@ function boot() {
                 if (nearby) {
                     const title = doc.createElement("small"), action = doc.createElement("span")
                     title.textContent = nearby.title
-                    action.textContent = coarse ? `Tap to land at ${nearby.label}` : `Press Enter to land at ${nearby.label}`
+                    action.textContent = win.matchMedia(virtualControlsQuery).matches ? `Tap to land at ${nearby.label}` : `Press Enter to land at ${nearby.label}`
                     landPrompt.append(title, action)
                     landPrompt.setAttribute("aria-label", `Land at ${nearby.label} · ${nearby.title}`)
                 }
@@ -1623,7 +1625,8 @@ function boot() {
             if (!nearby || state.docked || pilot.landing || pilot.mode === "land") return
             const p = nearby
             start()
-            keys.clear()
+            flightInput.clear()
+            emit("controls-reset")
             sp.landed = false
             cam.yawT = 0
             cam.pitchT = 0
@@ -2161,7 +2164,7 @@ function boot() {
                     "ShiftRight",
                 ].includes(e.code)
             ) {
-                keys.add(e.code)
+                flightInput.set(e.code, true, "keyboard")
                 start()
                 e.preventDefault()
                 if (!e.code.startsWith("Shift")) {
@@ -2170,9 +2173,11 @@ function boot() {
                 }
             }
         }
-        const onKeyUp = (e) => keys.delete(e.code)
-        const onBlur = () => { keys.clear(); pointers.clear(); cancelPreview() }
+        const onKeyUp = (e) => flightInput.set(e.code, false, "keyboard")
+        const onBlur = () => { flightInput.clear(); pointers.clear(); cancelPreview(); emit("controls-reset") }
+        const onVisibility = () => { if (doc.hidden) onBlur() }
         win.addEventListener("blur", onBlur)
+        doc.addEventListener("visibilitychange", onVisibility)
         root.addEventListener("pointerdown", onDown)
         root.addEventListener("pointermove", onMove)
         root.addEventListener("pointerup", onUp)
@@ -2184,7 +2189,18 @@ function boot() {
         win.addEventListener("keyup", onKeyUp)
         const onCmd = (e) => {
             const d = e.detail || {}
-            if (d.type === "visit") visit(d.key)
+            if (d.type === "release-flight-input") flightInput.clear("virtual")
+            else if (d.type === "flight-input") {
+                if (!flightKeys.includes(d.key)) return
+                if (!d.pressed) { flightInput.set(d.key, false, "virtual"); return }
+                if (!o.interactive || !entered) return
+                flightInput.set(d.key, true, "virtual")
+                start()
+                if (pilot.mode !== "manual") manualFlight()
+                setMode("chase")
+                root.focus({ preventScroll: true })
+            }
+            else if (d.type === "visit") visit(d.key)
             else if (d.type === "close") close()
             else if (d.type === "night") setNight(d.on)
             else if (d.type === "sound") setSound(d.on)
@@ -3070,6 +3086,7 @@ function boot() {
                 win.removeEventListener("keydown", onKey)
                 win.removeEventListener("keyup", onKeyUp)
                 win.removeEventListener("blur", onBlur)
+                doc.removeEventListener("visibilitychange", onVisibility)
                 win.removeEventListener(EVT + ":command", onCmd)
                 win.removeEventListener(EVT, onHash)
                 win.removeEventListener("popstate", onPop)

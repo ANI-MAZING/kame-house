@@ -350,3 +350,43 @@ button:focus-visible, a:focus-visible { outline: 2px solid #f5b634; outline-offs
 .section-panel .journal-event-copy > p { font-size: 14px; line-height: 1.7; }
 .journal-event-link { display: flex; justify-content: space-between; color: #5f6e3f; font: 700 11px/1.5 Arial, sans-serif; text-decoration: none; }
 .journal-event-link:hover { text-decoration: underline; }
+
+/* Touch flight shares the physical keyboard's controller. */
+.virtual-controls { position: absolute; z-index: 17; inset: 0; pointer-events: none; }
+.virtual-controls.is-blocked { visibility: hidden; }
+.virtual-control-toggle { position: absolute; left: 15px; bottom: calc(170px + env(safe-area-inset-bottom, 0px)); width: 30px; height: 30px; display: grid; place-items: center; padding: 6px; border: 1px solid #ffffff70; border-radius: 8px; color: #183f57; background: #fff7e52e; pointer-events: auto; cursor: pointer; }
+.virtual-control-toggle svg { width: 18px; height: 18px; }
+.virtual-control-toggle[aria-expanded="true"] { background: #ffdf94c9; border-color: #7d6a3f80; }
+.virtual-flight-pad { position: absolute; left: 50%; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); pointer-events: auto; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.virtual-pad-hint { position: absolute; top: 18px; right: calc(100% - 25px); width: 74px; color: #24495cc9; font: 700 8px/1.4 Arial, sans-serif; letter-spacing: 1px; text-align: center; pointer-events: none; }
+.virtual-key-grid { display: grid; grid-template-columns: repeat(3, 46px); grid-template-rows: repeat(2, 46px); gap: 6px; }
+.virtual-key { display: grid; place-items: center; padding: 0; border: 1px solid #fff7df9c; border-radius: 11px; background: #fff9e5bc; color: #264452; box-shadow: 0 3px 0 #213b4b45; font: 700 16px/1 Arial, sans-serif; cursor: pointer; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.virtual-key[aria-pressed="true"] { background: #ffd570e8; border-color: #a47835; box-shadow: 0 1px 0 #213b4b45; transform: translateY(2px); }
+.virtual-key:disabled, .virtual-control-toggle:disabled { opacity: .4; cursor: default; }
+.virtual-key.key-w { grid-column: 2; }
+.virtual-key.key-a { grid-row: 2; grid-column: 1; }
+.virtual-key.key-s { grid-row: 2; grid-column: 2; }
+.virtual-key.key-d { grid-row: 2; grid-column: 3; }
+.dragon-world:has(.virtual-controls.is-visible) .tp-land-prompt { bottom: calc(170px + env(safe-area-inset-bottom, 0px)); }
+@media (max-width: 1024px), (any-pointer: coarse) {
+  .virtual-control-toggle { left: 9px; bottom: calc(172px + env(safe-area-inset-bottom, 0px)); width: 44px; height: 44px; touch-action: manipulation; }
+  .dragon-world:has(.virtual-controls.is-visible) .nimbus-launcher { bottom: calc(124px + env(safe-area-inset-bottom, 0px)); }
+  .dragon-world .tp-ctrl { bottom: calc(14px + env(safe-area-inset-bottom, 0px)); }
+}
+@media (min-width: 768px) and (max-width: 1366px) {
+  .virtual-key-grid { grid-template-columns: repeat(3, 56px); grid-template-rows: repeat(2, 56px); gap: 8px; }
+  .virtual-key { font-size: 18px; }
+  .virtual-pad-hint { top: -20px; left: 0; right: auto; width: 100%; }
+  .dragon-world:has(.virtual-controls.is-visible) .nimbus-launcher { bottom: calc(148px + env(safe-area-inset-bottom, 0px)); }
+  .dragon-world:has(.virtual-controls.is-visible) .tp-land-prompt { bottom: calc(190px + env(safe-area-inset-bottom, 0px)); }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .virtual-flight-pad { left: auto; right: 14px; transform: none; }
+  .virtual-key-grid { grid-template-columns: repeat(3, 44px); grid-template-rows: repeat(2, 44px); gap: 5px; }
+  .virtual-pad-hint { display: none; }
+  .dragon-world:has(.virtual-controls.is-visible) .nimbus-launcher { bottom: calc(14px + env(safe-area-inset-bottom, 0px)); }
+  .dragon-world:has(.virtual-controls.is-visible) .tp-land-prompt { bottom: 28px; max-width: calc(100% - 330px); }
+}
+@media (max-width: 360px) and (orientation: portrait) {
+  .virtual-pad-hint { top: -17px; left: 0; right: auto; width: 100%; }
+}

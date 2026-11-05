@@ -38,6 +38,8 @@ The supplied `DragonBall_Portfolio_Globe.tsx` is the base for `src/components/pl
 ## Controls
 
 - WASD or arrow keys: fly Nimbus, taking over immediately from landing or autopilot. Shift: faster.
+- Phones and tablets: hold the bottom W/A/S/D buttons to fly, turn, or brake. Hold W and a direction together to steer while moving. The side gamepad button shows or hides the virtual controls; they appear automatically at widths up to 1024px and on touch devices, including tablets with a trackpad attached. Tablets get larger keys and the toggle has a 44px touch target.
+- Touch controls hide while a section or Nimbus chat is open. Releasing or cancelling a touch, hiding the controls, or leaving the page clears held input. Keyboard and touch input can be used together. The pad respects safe areas and moves to the right in short landscape views.
 - Click/tap a landmark or a navigation item: fly near that section and hover.
 - When nearby, press Enter or click/tap the landing prompt to approach the pad and land. Arrival requires this explicit action; deep links still open the selected landing.
 - Drag: orbit the planet, look around while flying, or orbit a landed destination.
