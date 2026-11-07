@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import DragonBall from "./DragonBall";
 
-const compact = new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 });
 const exact = new Intl.NumberFormat("en");
 
 export default function VisitorBadge() {
@@ -49,7 +48,7 @@ export default function VisitorBadge() {
 
   return <span className="visitor-badge" role="status" aria-label={label} title={`${label} · Vercel Analytics`}>
     <span className="visitor-badge-icon" aria-hidden="true"><DragonBall stars={4} /></span>
-    <strong aria-hidden="true">{visitors === null ? "—" : compact.format(visitors)}</strong>
+    <strong aria-hidden="true">{visitors === null ? "—" : exact.format(visitors)}</strong>
     <span aria-hidden="true">visitors</span>
   </span>;
 }
