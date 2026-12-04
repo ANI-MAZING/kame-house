@@ -1,140 +1,143 @@
-# Kame House — Earth Portfolio
+# Kame House
 
-A Dragon Ball inspired 3D portfolio built with Next.js, React, and Three.js. Fly Kid Goku on Nimbus around a small procedural Earth, visit seven landmarks, and switch between daylight and night.
+A Dragon Ball inspired interactive portfolio built with Next.js, React, TypeScript, and Three.js. Fly Kid Goku on Nimbus around a miniature planet and visit seven landmarks to explore projects, skills, experience, and journal entries.
 
-This version lives on `feat/dragon-ball-portfolio`. The original planet portfolio remains on `main`.
+[Live portfolio](https://portfolio.aniruddhagharat.me)
 
-## Run
+The application code is available under the MIT license. Bundled media has separate licenses, including noncommercial restrictions on two models. Read the licensing section before reusing or distributing assets.
 
-Node.js 20.9 or later is required.
+## Features
+
+- A 3D globe with seven imported landmarks, cel-style materials, and day/night lighting.
+- Nimbus flight with keyboard controls and a virtual W/A/S/D pad for phones and tablets.
+- A mist reveal, globe overview, and camera journey to the initial destination.
+- Floating section panels, project cards, skill filters, journal entries, and a reversible portrait.
+- A dictation-compatible Nimbus console for navigation and simple commands.
+- Optional Vercel Web Analytics and a navbar visitor count fetched through a server endpoint.
+
+## Getting started
+
+Use Node.js 22.18 or later and npm. The regression checks use Node's native TypeScript support.
 
 ```sh
-npm install
+git clone https://github.com/ANI-MAZING/kame-house.git
+cd kame-house
+npm ci
 npm run dev -- --port 3001
 ```
 
-Open http://127.0.0.1:3001. Without a port override, `npm run dev` uses port 3000.
+Open [the local portfolio](http://127.0.0.1:3001). The world runs without credentials. The visitor badge displays a dash until analytics credentials are configured.
+
+To build and run a production version locally, use these commands.
 
 ```sh
-npm run typecheck
 npm run build
 npm start -- --port 3001
 ```
 
-## The world
+## Environment variables
 
-| Section | Landmark |
+For the optional visitor badge, create a local configuration file.
+
+```sh
+cp .env.example .env.local
+```
+
+Fill in your own values and restart the development server. Keep `.env.local` private. The tracked `.env.example` contains empty placeholders.
+
+| Variable | Purpose |
 | --- | --- |
-| Home | Kame House — native beach island and palms |
-| About | Goku’s Childhood Home — tiled-roof home and bamboo garden |
-| Projects | Capsule Corp — imported campus and domed headquarters |
-| Experience | World Martial Arts Tournament — arena, stands, and entrance |
-| Skills | Dende’s Lookout — elevated temple, narrow stem, and courtyard landing |
-| Journal | Hyperbolic Time Chamber — ornate chamber and plaza |
-| Contact | Capsule Corp Spaceship — landed vessel and boarding ramp |
+| `VERCEL_ANALYTICS_TOKEN` | Server-side Vercel access token authorized to read your project's analytics. |
+| `VERCEL_ANALYTICS_PROJECT_ID` | Your project ID or name. On Vercel, the route also accepts the platform's `VERCEL_PROJECT_ID`. |
+| `VERCEL_ANALYTICS_TEAM_ID` | Team ID for a team-owned project. Takes precedence over the slug. |
+| `VERCEL_ANALYTICS_TEAM_SLUG` | Team slug when using a slug instead of a team ID. Leave both team fields empty for a personal project. |
 
-The supplied `DragonBall_Portfolio_Globe.tsx` is the base for `src/components/planet/DragonBallGlobe.tsx`. All seven landmarks use optimized copies of the supplied GLBs, with fitted foundations, terrain contact, landing pads, and per-site camera framing. The Dragon Ball icons and Nimbus cloud use procedural geometry. Kid Goku and Nimbus use the supplied 416 KB GLB with embedded textures, loaded locally through GLTFLoader. The authored model replaces the procedural capsule. No external model service is required.
+For Vercel deployments, enable Web Analytics for your own project, add these values in the project's Environment Variables settings for Production, and deploy again after changing them. Keep the token server-side and use its exact variable name without a `NEXT_PUBLIC_` prefix.
+
+The `/api/visitors` endpoint returns only the visitor total. Successful upstream results are cached for five minutes. The badge shows the full count and refreshes while the page is visible. Vercel resets its anonymous visitor identifiers daily, so the total follows Vercel's visitor-counting model.
+
+The root layout includes `@vercel/analytics/next` for ordinary page tracking. Hash-based sections share the `/` page. Nimbus text and voice commands are not sent as custom analytics events.
+
+- [Vercel Web Analytics setup](https://vercel.com/docs/analytics/quickstart)
+- [Vercel Web Analytics API](https://vercel.com/docs/analytics/web-analytics-api)
 
 ## Controls
 
-- WASD or arrow keys: fly Nimbus, taking over immediately from landing or autopilot. Shift: faster.
-- Phones and tablets: hold the bottom W/A/S/D buttons to fly, turn, or brake. Hold W and a direction together to steer while moving. The side gamepad button shows or hides the virtual controls; they appear automatically at widths up to 1024px and on touch devices, including tablets with a trackpad attached. Tablets get larger keys and the toggle has a 44px touch target.
-- Touch controls hide while a section or Nimbus chat is open. Releasing or cancelling a touch, hiding the controls, or leaving the page clears held input. Keyboard and touch input can be used together. The pad respects safe areas and moves to the right in short landscape views.
-- Click/tap a landmark or a navigation item: fly near that section and hover.
-- When nearby, press Enter or click/tap the landing prompt to approach the pad and land. Arrival requires this explicit action; deep links still open the selected landing.
-- Drag: orbit the planet, look around while flying, or orbit a landed destination.
-- Scroll/pinch: zoom, including while landed.
-- Escape: take off. The globe control returns to the overview.
-- The small transparent vertical controls at the lower left show keyboard help, change the view, toggle day/night, and enable ambient synthesized sound.
-- URL hashes support direct links and browser history: `#home`, `#about`, `#projects`, `#experience`, `#skills`, `#journal`, `#contact`.
+| Input | Action |
+| --- | --- |
+| W/A/S/D or arrow keys | Fly and steer Nimbus. |
+| Shift | Fly faster. |
+| Bottom touch pad | Hold W and a direction together to move and turn. |
+| Side gamepad button | Show or hide virtual controls. |
+| Click/tap a landmark or navigation item | Travel to that destination. |
+| Nearby landing button or Enter | Land at the selected section. |
+| Drag | Look around or orbit. |
+| Scroll/pinch | Zoom. |
+| Escape | Close an open panel or take off. |
+| `/` | Open Talk to Nimbus. |
 
-A blue Dragon Ball header follows the supplied reference, with the turtle emblem, yellow brush-shaped active tab, seven section links, and a “Talk to me” Contact shortcut. The footer remains removed. Floating labels, hover tooltips, rings, and gold hover tint are replaced by one solid nearby landing button. The help control includes a collapsed list of 3D model sources.
+Virtual controls appear automatically on touch devices and screens up to 1024px wide. Close the initial Home panel to begin flying. Controls release when a touch ends, a popup opens, or the page loses focus.
 
-## Customize
+## Destinations
 
-- `src/lib/portfolio.ts`: identity, colors, destination labels.
-- `src/components/planet/PlanetExperience.tsx`: world, navigation, and intro loader.
-- `src/components/planet/WorldNavigation.tsx`: reference-inspired header and scene navigation.
-- `src/components/planet/DragonBallGlobe.tsx`: world assembly, lighting, terrain, and flight simulation.
-- `src/components/planet/LandmarkModels.ts`: model normalization, material fitting, asynchronous loading, and disposal.
-- `src/lib/landmarks.ts`: landmark mapping, scale, orientation, foundations, landing pads, and framing.
-- `public/models/landmarks/`: optimized GLBs, optimization manifest, and creator credits.
-- `src/components/planet/NimbusCloud.ts`: sculpted golden Nimbus, spiral details, and attached flowing tail.
-- `src/components/planet/PlanetLoader.tsx`: bright cloud cover, real loading progress, and automatic reveal.
-- `src/components/planet/DragonBall.tsx`: one-through-seven star icons.
-- `src/app/globals.css`: theme and responsive layout.
-- `public/models/kid-goku-nimbus.glb`: Kid Goku and Nimbus, including textures.
-- `public/models/README.md`: original creator, source, and CC BY 4.0 license.
+| Section | Landmark |
+| --- | --- |
+| Home | Kame House |
+| About | Goku's Childhood Home |
+| Projects | Capsule Corp |
+| Experience | World Martial Arts Tournament |
+| Skills | Dende's Lookout |
+| Journal | Hyperbolic Time Chamber |
+| Contact | Capsule Corp Spaceship |
 
-Section content comes from the supplied resume, personal introduction, event references, and the Framer portfolio CMS. Home includes the supplied reversible portrait. About keeps its separate placeholder. The full resume PDF and its phone number are not copied into public assets. Editable profile and event data lives in `src/lib/portfolio-content.ts`; the project catalog lives in `src/lib/project-catalog.ts`.
+Sections support URL hashes such as `#projects` and `#skills`. Panels open when a visitor engages with a destination.
 
-## Technical notes
+## Make it your own
 
-Vercel Web Analytics is mounted once in the root layout using `@vercel/analytics/next`. Enable Web Analytics for the Vercel project and deploy to collect visits, page views, referrers, and device/country breakdowns. Development uses the SDK's debug mode. This integration uses ordinary page tracking; it does not send Nimbus input or custom interaction events. The globe's hash-based sections share the `/` page rather than becoming separate Next.js routes. View the dashboard at https://vercel.com/ani-mazings-projects/kame-house/analytics.
+| File or directory | What to customize |
+| --- | --- |
+| `src/lib/portfolio.ts` | Name, theme colors, and destinations. |
+| `src/lib/portfolio-content.ts` | Biography, contact links, skills, experience, and journal content. |
+| `src/lib/project-catalog.ts` | Projects, images, descriptions, and URLs. |
+| `public/images/` | Replace portfolio-specific photographs, screenshots, and artwork. |
+| `src/components/planet/ProfilePortrait.tsx` | Portrait images and flip behavior. |
+| `src/lib/landmarks.ts` | Landmark placement, scale, and camera framing. |
+| `src/components/planet/DragonBallGlobe.tsx` | World rendering and flight. |
+| `src/components/planet/SectionPanel.tsx` | Section layouts. |
+| `src/app/globals.css` | Responsive styling. |
 
-The navbar's Dragon Ball visitor badge reads the production visitor total since tracking began from Vercel's [Web Analytics API](https://vercel.com/docs/analytics/web-analytics-api), through `/api/visitors`. It uses the `visitors` metric, not page views or people currently online. Vercel resets its anonymous visitor identifiers daily, so this is Vercel's reported total rather than a count of distinct humans across all days.
+The repository includes the author's public portfolio content. Update the identity, biography, social links, and media when publishing your own version.
 
-To connect the badge, add `VERCEL_ANALYTICS_TOKEN` as a server-side environment variable in the Vercel project's settings and redeploy. Use a Vercel access token that can read this project's analytics. For local development, copy `.env.example` to `.env.local`, set the token, and restart the dev server. Never use a `NEXT_PUBLIC_` prefix or commit the token. The project and team default to `kame-house` and `ani-mazings-projects`; the example lists environment variables for overriding them.
+Talk to Nimbus accepts dictated or typed text after a short pause. With Wispr Flow installed, focus the receiver and use your Flow shortcut. The website receives inserted text through that field. Try “show projects,” “night mode,” or “show the whole planet.” The command parser lives in `src/lib/nimbus-commands.ts`.
 
-The server caches successful upstream results for five minutes and exposes only `{ visitors }`. The badge refreshes every five minutes while the page is visible. Missing credentials or provider errors show a dash instead of a fabricated count; a previously loaded count is retained if a later refresh fails. The badge stacks above Contact on phones so it does not crowd the name or navigation.
+## Contributing and checks
 
-- Next.js App Router with a browser-only dynamically imported WebGL scene.
-- Framer imports and editor-only code are removed; component defaults work with React 19.
-- Three.js 0.165.0 and its add-ons load from the installed package rather than a CDN.
-- The optional `PlanetKit.tsx` asset bundle was not supplied; original procedural vegetation is used.
-- The imported scene retains `@ts-nocheck`; the cloud loader and surrounding application use strict TypeScript.
-- Audio resume cancellation is handled during React development remounts.
-- Daylight is the initial art direction; the night toggle remains available.
+Fork the repository, create a branch, and keep pull requests focused on a specific improvement. Include a description of the change and the checks you ran. Add a screenshot for visible UI changes. Preserve model attribution when modifying scene assets.
 
-## Kid Goku and Nimbus
+```sh
+npm run typecheck
+node --test tests/*.test.mjs
+npm run build
+git diff --check
+```
 
-“Son Goku and Kintoun Nimbus” by [Antouss](https://sketchfab.com/antouss), [source model](https://sketchfab.com/3d-models/son-goku-and-kintoun-nimbus-0e05229282e644ab978d7d9c09ab4ec2), is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The website also displays attribution inline under “3D model sources” in the help control. The original GLB binary is preserved; runtime transforms normalize it to the flight controller. The original unlit painted textures are retained.
+The imported globe component currently uses `@ts-nocheck`. Surrounding application code uses TypeScript checking, and the test suite covers flight input, destination engagement, camera entry, Nimbus commands, and visitor API handling.
 
-The loader waits for the character and textures before entry. Soft mist uses three drifting layers of fractal density, generated once on small canvases and animated with CSS. It dissolves over 2.3 seconds, revealing the entire globe. The uncovered globe holds for 1.1 seconds, then a four-second camera move eases along the planet toward Kame House. The Home handbook opens only at the end of that move. Valid section URLs use the same sequence toward their destination. Explicit navigation, dragging, zooming, or flight can interrupt the introduction; the camera hands its pose back to the normal controls. Reduced-motion settings use a brief fade and omit the travelling zoom. There is no entry button or drafting-sheet screen. Loading progress comes from the world; slow connections get a retry action rather than an artificial completion timer.
+## Credentials and local files
 
-The rider leans and bobs with flight and hovers over landing pads. Nimbus uses rounded golden lobes, warm outlines, spiral details, and a long attached tapered tail based on the supplied visual reference. The tail gently follows turns; there are no movement particles or smoke. The procedural cloud and a retry action keep the world usable if the character fails to load. Asset cleanup handles asynchronous loads that finish after a development remount or unmount.
+Git ignores `.env` files, local Vercel configuration, private keys, common credential files, dependency directories, build output, and logs. Only the root `.env.example` is included as a configuration template. Keep real values out of source code, screenshots, issues, and pull requests.
 
-## Imported landmarks
+If a credential is accidentally committed, revoke or rotate it with its provider and remove it from Git history before publishing. Deleting a file from the latest commit alone leaves earlier versions accessible.
 
-The source landmarks total approximately 220 MB. Their web copies total approximately 6 MB, with WebP textures and meshoptimizer geometry compression. The original Downloads files are untouched. The runtime decoder is bundled locally, and entry waits until the landmark models are loaded and rendered. Native scene backgrounds are removed to share the same sky, ocean, terrain, and lighting. Dende’s landing pad sits on the courtyard deck; the other pads follow their site surfaces or nearby terrain. Goku and Nimbus are scaled together to suit the imported architecture.
+## Licensing
 
-Model attribution is available inline in the help control and in `public/models/landmarks/CREDITS.md`; there is no separate Credits page. Dende’s Lookout is CC BY-NC 4.0; the other landmarks are CC BY 4.0, as recorded in their embedded metadata.
+Application code and author-written documentation are licensed under [MIT](LICENSE), copyright 2026 Aniruddha Gharat. Preserve the copyright and license notice in copies or substantial portions of the software.
 
-Opaque landmarks, terrain, and vegetation share a three-band cel ramp. Saturated blue skies, turquoise water, warm sunlight, and clearer shadows give the scene an anime palette. Goku and Nimbus retain their native proportions under one uniform scale, with adjusted landing height and a larger Kame House site.
+Bundled models and embedded textures retain their source licenses. Most use CC BY 4.0. Dende's Lookout uses CC BY-NC 4.0, and Dragon Ball Style Home uses CC BY-NC-SA 4.0. Their attribution, noncommercial, and share-alike conditions apply when those assets are reused. The complete bundled asset collection therefore has additional reuse restrictions beyond MIT.
 
-Destination picking uses cached model bounds rather than triangle-by-triangle raycasts, with Earth occlusion. Focused scene controls also accept flight keys; focus loss clears held input. The landed camera supports drag and zoom. Generic boats and wind turbines are replaced with ochre, green-topped rock formations. A lightweight ink-edge pass replaces the multi-tap blur.
+Personal photographs, project screenshots, event photos, character artwork, and franchise branding are excluded from the MIT grant. Replace media for your own portfolio or obtain permission from the relevant rights holders. Dependencies retain their respective licenses.
 
-Interaction regression checks (Node.js 22.18+ for native TypeScript loading): `node --test tests/*.test.mjs`.
-
-The landing prompt uses physical 3D distance to each pad, with a small exit margin to prevent flicker. Flying beneath Dende’s Lookout does not qualify as being near its deck. The prompt hides during landing, while docked, in overview, and when leaving the area. Orbital cloud shells, atmospheric wash, halo/glow sprites, vignette, and film grain have been removed; the sky, cel materials, and subtle ink edges remain.
-
-
-## Section handbook
-
-Each destination opens a floating parchment card at about 32% of the desktop viewport (350–480 px), inset 20 px from the world edges. Rounded corners, an ink border, and a soft shadow keep it separate from the globe. The card overlays the full-size canvas; opening or closing it does not resize the renderer or change the scene’s aspect ratio. On smaller screens it uses 14 px margins and its own scroll area. Select a destination, deliberately pause the pointer over its stationary 3D model, or land to open its notes. Passing nearby, flying, and releasing a drag never open a popup. Close with × or Escape; WASD flight and planet overview also dismiss it.
-
-- Home: a square portrait card on the left with name, Creative Developer title, and work availability to its right. The supplied Goku illustration is the front; the mountain photo is the back. A small circular button inside the top-right corner flips it on click or keyboard activation, with an immediate swap for reduced motion. Three short summary bullets introduce the developer, interests, products, studio, and supplied builder milestones, followed by linked exploration quests. `homeProfile` in the content file holds the replaceable text. Next.js optimizes image delivery; the photo framing uses CSS so the original is preserved. `ProfilePortrait.tsx` owns the flip interaction.
-- About: portrait placeholder, a short resume-based bio, VESIT education, interests, and Projects/Contact shortcuts.
-- Projects: Orange first, followed by all eight Framer CMS projects—Folio, SendMyBill, GoGym, Lynk, QKD Xplore, SnapUI, Vorde, and Auspex Enterprises. Cards include real cover images, live links, client/year metadata where supplied, tech stacks, and expandable overview/results copy.
-- Experience: Studio Manasi Doshi internship, Google Student Ambassador work, and hackathon awards.
-- Skills: square icons, All/Web/Backend/Cloud/AI/Tools filters, and related technologies from the resume.
-- Journal: Orange’s launch, founding Hyperlane Studio, the AQVH finals, and Google GenAI mentoring, with original artwork/event photos and expandable field notes. No event dates are invented.
-- Contact: the verified email, GitHub, LinkedIn, X/Twitter, and personal website links. Social profiles were checked against the Framer Contacts List; email uses `mailto:` and external destinations open in a new tab.
-
-`src/components/planet/SectionPanel.tsx` owns the presentation; `src/lib/portfolio-content.ts` holds replaceable copy and cards. `FieldIcon.tsx` supplies the square-icon illustrations. `src/lib/section-engagement.ts` accepts only `preview`, `visit`, and `arrive` for popup selection. Passive `nearby` events drive the landing hint only; they cannot open, replace, or reopen a popup. Hover requires a paused pointer, rechecks its target, and is suppressed during flight and drags. Regression tests cover these rules.
-
-Project and event assets were read from the [supplied Framer project](https://framer.com/projects/Aniruddha-Portfolio--CjBI4llk2nYeCehPaSEs-8r7Rg) using the official Framer agent connection. No Framer content was edited or published. Original cover images are stored in `public/images/projects/` and event photos in `public/images/journal/`, delivered through Next.js Image optimization. Orange uses the supplied marketing image and release notes; its 100+ users figure follows the user's newer update rather than the older 50+ figure in the screenshot. Orange remains first in the Home summary and Projects; Home proceeds directly to the exploration quests without a separate product card. Nimbus recognizes the newly imported product names as Projects commands.
-
-## Neighborhood scenery
-
-The supplied Dragon Ball Style Home and Nave de Trunks are optimized into `public/models/scenery/` (about 400 KB combined). Eight seeded roadside home placements and one decorative Trunks ship share two loaded model resources. They do not replace the seven portfolio destinations. Geometry and textures are shared across home copies and disposed when the scene unmounts. Original Downloads files remain unchanged. Creator attribution and source licenses are listed inline in the help control and in `public/models/scenery/CREDITS.md`.
-
-## Talk to Nimbus
-
-Open the cloud button or press `/` outside a text field. Nimbus automatically focuses its text receiver. Activate the installed Wispr Flow app and speak; after the inserted text settles for 1.1 seconds, Nimbus executes it without Enter or a submit button. Typed text works the same way. The receiver shows the captured words and the result, waits through input composition, and cancels pending commands when closed. This is a dictation-compatible text interface; it does not record audio or require a Wispr API key. Installed Flow provides text to the focused receiver; the site does not detect the desktop app or intercept system-wide speech. Embedded microphone transcription would require a separately approved Flow API integration.
-
-- “Give me a summary about Aniruddha” displays a short resume-backed biography with profile and project shortcuts.
-- “Show projects,” “Open skills,” and other destination names open the corresponding section. Landing remains a separate scene action.
-- “Night mode,” “Day mode,” and “Show the whole planet” control the scene.
-
-Escape closes the console first. Navigation returns keyboard focus to the globe so flight controls keep working. Unrecognized, negated, and ambiguous requests show correction guidance. The deterministic parser lives in `src/lib/nimbus-commands.ts`; the editable biography lives in `src/lib/portfolio-content.ts`. Regression checks cover dictation punctuation, name variations, landmark aliases, and ambiguous commands.
+- [Asset and dependency notices](THIRD_PARTY_NOTICES.md)
+- [Kid Goku and Nimbus attribution](public/models/README.md)
+- [Landmark attribution](public/models/landmarks/CREDITS.md)
+- [Scenery attribution](public/models/scenery/CREDITS.md)

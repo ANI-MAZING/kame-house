@@ -4,9 +4,9 @@ export async function GET() {
   try {
     const visitors = await getVercelVisitors({
       token: process.env.VERCEL_ANALYTICS_TOKEN || "",
-      projectId: process.env.VERCEL_ANALYTICS_PROJECT_ID || process.env.VERCEL_PROJECT_ID || "kame-house",
+      projectId: process.env.VERCEL_ANALYTICS_PROJECT_ID || process.env.VERCEL_PROJECT_ID || "",
       teamId: process.env.VERCEL_ANALYTICS_TEAM_ID,
-      teamSlug: process.env.VERCEL_ANALYTICS_TEAM_SLUG || "ani-mazings-projects",
+      teamSlug: process.env.VERCEL_ANALYTICS_TEAM_SLUG,
     });
     return Response.json({ visitors }, {
       headers: { "Cache-Control": "public, max-age=60, s-maxage=300, stale-while-revalidate=600" },
